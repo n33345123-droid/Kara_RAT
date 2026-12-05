@@ -71,7 +71,7 @@ print(f"[BOOT] ID: {CLIENT_ID}", flush=True)
 ws_conn = None
 ws_loop = None
 ws_lock = threading.Lock()
-_send_queue = queue.Queue(maxsize=100) # Только для текста
+_send_queue = queue.Queue(maxsize=100)
 
 _stream_stop_event = threading.Event()
 _mic_stop_event = threading.Event()
@@ -219,7 +219,7 @@ def run_screamer():
                 try:
                     b64 = SCREAMER_IMG_B64.split(",", 1)[1]
                     img = Image.open(io.BytesIO(base64.b64decode(b64)))
-                    img = img.resize((root.winfo_screenwidth(), root.winfo_screenheight()), Image.Resampling.LANCZOS)
+                    img = img.resize((root.winfo_screenwidth(), root.winfo_screenheight()), Image.Resampling.NEAREST) # ЧЕТКАЯ КАРТИНКА
                     photo = ImageTk.PhotoImage(img)
                     lbl = tk.Label(root, image=photo, bg="black")
                     lbl.image = photo
@@ -543,7 +543,7 @@ def stream_webcam():
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
     cap.set(cv2.CAP_PROP_FPS, 15)
     
-    for _ in range(5): cap.read()
+    for _ in range(5): cap.read() # Сброс буфера
     
     try:
         while not _cam_stop_event.is_set():
@@ -554,7 +554,7 @@ def stream_webcam():
             ok, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 60])
             if ok: 
                 send_ws_bin_direct(b"WEBCAM:" + buf.tobytes())
-            time.sleep(0.066)
+            time.sleep(0.05) # ~20 fps
     except: pass
     finally: cap.release()
 
@@ -583,7 +583,7 @@ def stream_mic():
     threading.Thread(target=_mic_sender, daemon=True).start()
     
     try:
-        with sd.InputStream(channels=1, samplerate=44100, dtype="int16", callback=callback, blocksize=4410, latency='low'):
+        with sd.InputStream(channels=1, samplerate=44100, dtype="int16", callback=callback, blocksize=1024, latency='low'):
             while not _mic_stop_event.is_set(): time.sleep(0.1)
     except: pass
 
