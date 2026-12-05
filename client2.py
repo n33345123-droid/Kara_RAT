@@ -69,8 +69,13 @@ CLIENT_TOKEN = cfg.get("token", "")
 LICENSE_ID = cfg.get("license_id", "")
 OWNER = cfg.get("owner", "")
 
-# Генерируем УНИКАЛЬНЫЙ HWID для этого ПК
-HWID = str(uuid.uuid4())[:8]
+# Генерируем УНИКАЛЬНЫЙ HWID на основе MAC-адреса и имени ПК
+try:
+    mac = str(uuid.getnode())[-6:] # Берем последние 6 цифр MAC-адреса
+except:
+    mac = "000000"
+pc_name = socket.gethostname().replace(" ", "")[:10]
+HWID = f"{pc_name}_{mac}"
 CLIENT_ID = f"{LICENSE_ID}_{HWID}"
 
 print(f"[BOOT] Server: {SERVER_WS}", flush=True)
