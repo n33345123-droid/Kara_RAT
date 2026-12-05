@@ -701,12 +701,26 @@ function connectWs(){
   try {
     var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     ws = new WebSocket(proto + '//' + location.host + '/ws/admin');
-    ws.binaryType = 'arraybuffer';
+    
+    ws.binaryType = 'blob'; // ВАЖНО: blob, а не arraybuffer
+    
     ws.onopen = function(){ if (status) { status.innerText = 'Online'; status.style.color = 'var(--green)'; } };
     ws.onclose = function(){ if (status) { status.innerText = 'Offline'; status.style.color = 'var(--red)'; } setTimeout(connectWs, 3000); };
     ws.onmessage = function(e){
-      if (e.data instanceof ArrayBuffer) { handleBin(e.data); return; }
-      try { handleMsg(JSON.parse(e.data)); } catch(err){}
+      // Если пришла строка (JSON с клиентами) — обрабатываем как текст
+      if (typeof e.data === 'string') {
+        try { handleMsg(JSON.parse(e.data)); } catch(err){ console.error('JSON error', err); }
+        return;
+      }
+      // Если пришел Blob (картинки/звук) — конвертируем в ArrayBuffer
+      if (e.data instanceof Blob) {
+        e.data.arrayBuffer().then(function(ab){ handleBin(ab); });
+        return;
+      }
+      // На всякий случай
+      if (e.data instanceof ArrayBuffer) {
+        handleBin(e.data);
+      }
     };
   } catch (err) {}
 }
