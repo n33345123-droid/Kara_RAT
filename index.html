@@ -746,8 +746,7 @@ window.toggleCam = function(btn) {
 
 window.startStream = function(){
   if (!currentClient) return;
-  // Уменьшено до 24 fps и 1024 ширины для стабильности
-  wsSend({ action:'command', client_id:currentClient, cmd:'stream 24 70 1024' });
+  wsSend({ action:'command', client_id:currentClient, cmd:'stream 30 80 1280' }); // Вернул 30 FPS и 1280 ширину
 };
 window.stopStream = function(){
   if (!currentClient) return;
