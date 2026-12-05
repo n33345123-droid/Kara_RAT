@@ -9,14 +9,13 @@
 
 :root{
   --bg-wall: #0a0e17;
-  --panel: rgba(17, 22, 31, 0.85);
-  --panel-2: rgba(26, 32, 44, 0.9);
+  --panel: rgba(17, 22, 31, 0.9);
+  --panel-2: rgba(26, 32, 44, 0.95);
   --border: rgba(74, 158, 255, 0.15);
   --border-light: rgba(74, 158, 255, 0.3);
   --text: #e2e8f0;
   --text-muted: #94a3b8;
   --accent: #4a9eff;
-  --accent-hover: #6ab0ff;
   --green: #4ad04a;
   --red: #d04a4a;
   --gold: #fbbf24;
@@ -33,33 +32,24 @@ body{
   position: relative;
 }
 
-/* Снег */
-#snow-container {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
-}
-.snowflake {
-  position: absolute; top: -10px; background-color: #fff; border-radius: 50%;
-  animation: fall linear infinite; opacity: 0.7; box-shadow: 0 0 5px rgba(255,255,255,0.8);
-}
-@keyframes fall {
-  to { transform: translateY(105vh) translateX(20px) rotate(360deg); }
+/* Снег на Canvas (в 100 раз легче DOM) */
+#snow-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; opacity: 0.6;
 }
 
 /* Общие стили */
 .glass {
   background: var(--panel);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-}
-.glass:hover {
-  border-color: var(--border-light);
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.5);
 }
 
 /* Топ бар */
 .topbar{
-  height: 48px; background: rgba(10, 14, 23, 0.7);
+  height: 48px; background: rgba(10, 14, 23, 0.85);
   border-bottom: 1px solid var(--border); display: flex; align-items: center;
   padding: 0 20px; gap: 20px; flex-shrink: 0; z-index: 100;
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -71,37 +61,22 @@ body{
 .logo span { color: var(--accent); text-shadow: 0 0 15px var(--accent); }
 .nav-links{display:flex;gap:8px;}
 .nav-link{
-  color: var(--text-muted); cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: var(--text-muted); cursor: pointer; transition: all 0.2s;
   padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 12px;
-  position: relative; overflow: hidden;
 }
-.nav-link::before {
-  content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(74, 158, 255, 0.2), transparent);
-  transition: left 0.5s;
-}
-.nav-link:hover::before, .nav-link.active::before { left: 100%; }
 .nav-link:hover, .nav-link.active{
   color: #fff; background: rgba(74, 158, 255, 0.15);
-  box-shadow: 0 0 15px rgba(74, 158, 255, 0.3);
-  text-shadow: 0 0 8px #fff;
 }
 
 /* Кнопки */
 .btn-sm{
   background: rgba(26, 32, 44, 0.8); border: 1px solid var(--border); color: var(--text);
   padding: 6px 14px; border-radius: 6px; font-size: 11px; cursor: pointer; font-family: var(--font);
-  transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   font-weight: 600;
 }
-.btn-sm:hover{
-  border-color: var(--accent); color: var(--accent); background: rgba(74, 158, 255, 0.1);
-  box-shadow: 0 0 12px rgba(74, 158, 255, 0.2); transform: translateY(-1px);
-}
-.btn-sm.active{
-  border-color: var(--green); color: var(--green); background: rgba(74, 208, 74, 0.1);
-  box-shadow: 0 0 12px rgba(74, 208, 74, 0.2);
-}
+.btn-sm:hover{ border-color: var(--accent); color: var(--accent); background: rgba(74, 158, 255, 0.1); }
+.btn-sm.active{ border-color: var(--green); color: var(--green); background: rgba(74, 208, 74, 0.1); }
 
 /* Основная область */
 .main-container{
@@ -120,18 +95,12 @@ body{
 }
 .side-item{
   display: flex; justify-content: space-between; align-items: center; padding: 12px 20px;
-  cursor: pointer; color: var(--text-muted); transition: all 0.2s ease;
+  cursor: pointer; color: var(--text-muted); transition: all 0.15s ease;
   border-left: 3px solid transparent; font-weight: 600;
 }
 .side-item:hover{ color: var(--text); background: rgba(255, 255, 255, 0.03); }
-.side-item.active{
-  color: #fff; background: linear-gradient(90deg, rgba(74, 158, 255, 0.15) 0%, transparent 100%);
-  border-left-color: var(--accent); text-shadow: 0 0 8px rgba(74, 158, 255, 0.5);
-}
-.side-item .count{
-  font-size: 10px; color: var(--text); background: rgba(255, 255, 255, 0.1);
-  padding: 2px 8px; border-radius: 12px;
-}
+.side-item.active{ color: #fff; background: rgba(74, 158, 255, 0.1); border-left-color: var(--accent); }
+.side-item .count{ font-size: 10px; color: var(--text); background: rgba(255, 255, 255, 0.1); padding: 2px 8px; border-radius: 12px; }
 .sidebar-footer{ margin-top: auto; border-top: 1px solid var(--border); padding: 16px 20px; font-size: 10px; color: var(--text-muted); line-height: 1.8; }
 
 /* Центр */
@@ -143,49 +112,35 @@ body{
 .viewer{
   flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
   background: rgba(0, 0, 0, 0.6); border-radius: 0 0 12px 12px; border: 1px solid var(--border);
-  overflow: hidden; box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+  overflow: hidden;
 }
-.viewer img{
-  max-width: 100%; max-height: 100%; object-fit: contain;
-  filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));
-  transition: opacity 0.3s ease;
-}
+.viewer img{ max-width: 100%; max-height: 100%; object-fit: contain; }
 .no-signal{
   text-align: center; font-family: var(--font-mono); color: var(--text-muted); font-size: 14px;
-  line-height: 1.8; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255,255,255,0.1);
-  animation: pulse 2s infinite;
+  line-height: 1.8; letter-spacing: 2px; animation: pulse 2s infinite;
 }
 @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
 /* Правая панель */
-.sidebar-right{
-  width: 320px; display: flex; flex-direction: column; flex-shrink: 0; border-radius: 12px;
-}
+.sidebar-right{ width: 320px; display: flex; flex-direction: column; flex-shrink: 0; border-radius: 12px; }
 .right-header{
   height: 48px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;
-  align-items: center; padding: 0 16px; font-size: 12px; color: var(--text);
-  font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  align-items: center; padding: 0 16px; font-size: 12px; color: var(--text); font-weight: 700;
 }
 .search-box{ padding: 12px 16px; }
 .search-box input{
   width: 100%; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border); color: var(--text);
   padding: 10px 16px; font-family: var(--font); font-size: 12px; outline: none; border-radius: 8px;
-  transition: all 0.3s ease;
 }
-.search-box input:focus{
-  border-color: var(--accent); background: rgba(0, 0, 0, 0.6);
-  box-shadow: 0 0 15px rgba(74, 158, 255, 0.2);
-}
+.search-box input:focus{ border-color: var(--accent); }
 
 /* Окна */
 .win{
   position: fixed; top: 80px; left: 140px; min-width: 400px; min-height: 200px;
   background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255,255,255,0.05);
-  display: flex; flex-direction: column; z-index: 10; backdrop-filter: blur(20px);
-  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+  display: flex; flex-direction: column; z-index: 10;
 }
-.win:hover { border-color: var(--border-light); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(74,158,255,0.1); }
 .win.maximized{ top: 48px !important; left: 0 !important; width: 100% !important; height: calc(100% - 48px) !important; border-radius: 0; }
 .win.minimized{ display: none; }
 .titlebar{
@@ -193,64 +148,33 @@ body{
   background: rgba(26, 32, 44, 0.6); border-radius: 12px 12px 0 0; cursor: move;
   border-bottom: 1px solid var(--border);
 }
-.t-text{
-  flex: 1; font-size: 12px; color: var(--text); font-weight: 700; text-transform: uppercase;
-  letter-spacing: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-}
+.t-text{ flex: 1; font-size: 12px; color: var(--text); font-weight: 700; text-transform: uppercase; }
 .t-btns{ display: flex; gap: 6px; }
-.tb{
-  width: 24px; height: 24px; border: none; background: transparent; color: var(--text-muted);
-  font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  border-radius: 6px; transition: all 0.2s ease;
-}
+.tb{ width: 24px; height: 24px; border: none; background: transparent; color: var(--text-muted); font-size: 16px; cursor: pointer; border-radius: 6px; }
 .tb:hover{ background: rgba(255, 255, 255, 0.1); color: #fff; }
-.tb-x:hover{ background: var(--red); color: #fff; box-shadow: 0 0 10px var(--red); }
+.tb-x:hover{ background: var(--red); color: #fff; }
 .win-body{ flex: 1; display: flex; overflow: auto; background: rgba(0, 0, 0, 0.2); padding: 16px; min-height: 0; flex-direction: column; gap: 12px; }
 
 /* Формы */
-fieldset{
-  border: 1px solid var(--border); padding: 16px; margin-bottom: 12px;
-  background: rgba(0, 0, 0, 0.2); border-radius: 8px;
-}
-legend{ padding: 0 8px; font-weight: 700; color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+fieldset{ border: 1px solid var(--border); padding: 16px; margin-bottom: 12px; background: rgba(0, 0, 0, 0.2); border-radius: 8px; }
+legend{ padding: 0 8px; font-weight: 700; color: var(--accent); font-size: 11px; text-transform: uppercase; }
 fieldset label{ display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; }
-fieldset label input, fieldset label select{
-  flex: 1; min-width: 120px; padding: 8px 12px; border: 1px solid var(--border);
-  font-family: var(--font); font-size: 12px; background: rgba(0, 0, 0, 0.4); color: #fff; outline: none; border-radius: 6px;
-  transition: all 0.2s ease;
-}
-fieldset label input:focus, fieldset label select:focus{ border-color: var(--accent); box-shadow: 0 0 10px rgba(74,158,255,0.2); }
-.xp-btn{
-  background: rgba(26, 32, 44, 0.8); border: 1px solid var(--border); border-radius: 6px; padding: 8px 16px;
-  font-family: var(--font); font-size: 12px; cursor: pointer; color: var(--text); transition: all 0.2s ease;
-  font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-}
-.xp-btn:hover{ border-color: var(--accent); color: var(--accent); background: rgba(74,158,255,0.1); transform: translateY(-1px); }
-.xp-btn:active{ background: rgba(0,0,0,0.5); transform: translateY(1px); }
+fieldset label input, fieldset label select{ flex: 1; min-width: 120px; padding: 8px 12px; border: 1px solid var(--border); font-family: var(--font); font-size: 12px; background: rgba(0, 0, 0, 0.4); color: #fff; outline: none; border-radius: 6px; }
+.xp-btn{ background: rgba(26, 32, 44, 0.8); border: 1px solid var(--border); border-radius: 6px; padding: 8px 16px; font-family: var(--font); font-size: 12px; cursor: pointer; color: var(--text); transition: all 0.15s; font-weight: 600; }
+.xp-btn:hover{ border-color: var(--accent); color: var(--accent); background: rgba(74,158,255,0.1); }
 .xp-primary{ background: rgba(74, 158, 255, 0.15); border-color: var(--accent); color: var(--accent); }
-.xp-primary:hover{ background: rgba(74, 158, 255, 0.25); box-shadow: 0 0 15px rgba(74,158,255,0.3); }
 .danger{ background: rgba(208, 74, 74, 0.1); border-color: var(--red); color: var(--red); }
-.danger:hover{ background: rgba(208, 74, 74, 0.2); box-shadow: 0 0 15px rgba(208,74,74,0.3); }
+.danger:hover{ background: rgba(208, 74, 74, 0.2); }
 
 /* Логи */
-.log-panel{
-  background: rgba(0, 0, 0, 0.7); border: 1px solid var(--border); padding: 12px;
-  font-family: var(--font-mono); font-size: 12px; color: var(--green); overflow-y: auto;
-  white-space: pre-wrap; word-break: break-all; border-radius: 8px;
-  box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
-}
+.log-panel{ background: rgba(0, 0, 0, 0.7); border: 1px solid var(--border); padding: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--green); overflow-y: auto; white-space: pre-wrap; word-break: break-all; border-radius: 8px; }
 .log-panel::-webkit-scrollbar{ width: 8px; }
-.log-panel::-webkit-scrollbar-track{ background: rgba(0,0,0,0.3); border-radius: 4px; }
+.log-panel::-webkit-scrollbar-track{ background: rgba(0,0,0,0.3); }
 .log-panel::-webkit-scrollbar-thumb{ background: var(--border-light); border-radius: 4px; }
-.log-panel::-webkit-scrollbar-thumb:hover{ background: var(--accent); }
 
 /* Карточки эффектов */
-.effect-card{
-  border: 1px solid var(--border); padding: 16px; background: rgba(26, 32, 44, 0.4);
-  border-radius: 8px; flex-shrink: 0; transition: all 0.2s ease;
-}
-.effect-card:hover{ border-color: var(--border-light); background: rgba(26, 32, 44, 0.6); box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
-.effect-title{ color: var(--accent); font-weight: 700; margin-bottom: 6px; font-size: 13px; letter-spacing: 0.5px; }
+.effect-card{ border: 1px solid var(--border); padding: 16px; background: rgba(26, 32, 44, 0.4); border-radius: 8px; flex-shrink: 0; }
+.effect-title{ color: var(--accent); font-weight: 700; margin-bottom: 6px; font-size: 13px; }
 .effect-desc{ color: var(--text-muted); font-size: 11px; margin-bottom: 12px; line-height: 1.5; }
 
 /* Гирлянда в топбаре */
@@ -272,8 +196,8 @@ fieldset label input:focus, fieldset label select:focus{ border-color: var(--acc
 
 <!-- Гирлянда -->
 <div class="garland"></div>
-<!-- Снег -->
-<div id="snow-container"></div>
+<!-- Снег на Canvas -->
+<canvas id="snow-canvas"></canvas>
 
 <!-- TOP BAR -->
 <div class="topbar">
@@ -698,7 +622,7 @@ fieldset label input:focus, fieldset label select:focus{ border-color: var(--acc
 </div>
 
 <!-- Modals -->
-<div id="newThreadModal" class="xp-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:5000; display:none; align-items:center; justify-content:center; backdrop-filter:blur(5px);">
+<div id="newThreadModal" class="xp-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:5000; align-items:center; justify-content:center; backdrop-filter:blur(5px);">
   <div class="xp-dialog" style="background:var(--panel); border:1px solid var(--border); border-radius:12px; min-width:400px; box-shadow:0 20px 60px rgba(0,0,0,0.9);">
     <div class="titlebar" style="border-radius:12px 12px 0 0;"><span class="t-text">Новая тема</span><div class="t-btns"><button class="tb tb-x" onclick="closeNewThreadModal()">×</button></div></div>
     <div class="xp-dialog-body" style="padding:16px;">
@@ -713,23 +637,46 @@ fieldset label input:focus, fieldset label select:focus{ border-color: var(--acc
 </div>
 
 <script>
-// --- СНЕГ ---
-function createSnow() {
-  const container = document.getElementById('snow-container');
-  const snowflakeCount = 60;
-  for (let i = 0; i < snowflakeCount; i++) {
-    const snowflake = document.createElement('div');
-    snowflake.classList.add('snowflake');
-    snowflake.style.left = Math.random() * 100 + 'vw';
-    snowflake.style.width = Math.random() * 4 + 2 + 'px';
-    snowflake.style.height = snowflake.style.width;
-    snowflake.style.animationDuration = Math.random() * 3 + 3 + 's';
-    snowflake.style.animationDelay = Math.random() * 2 + 's';
-    snowflake.style.opacity = Math.random() * 0.5 + 0.3;
-    container.appendChild(snowflake);
-  }
+// --- ЛЁГКИЙ СНЕГ НА CANVAS ---
+const canvas = document.getElementById('snow-canvas');
+const ctx = canvas.getContext('2d');
+let W = window.innerWidth, H = window.innerHeight;
+canvas.width = W; canvas.height = H;
+
+let flakes = [];
+const flakeCount = 60; // столько же, но ОДИН слой вместо 60
+
+for (let i = 0; i < flakeCount; i++) {
+  flakes.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 2 + 1,
+    d: Math.random() * 1 + 0.5,
+    a: Math.random() * 0.5 + 0.2
+  });
 }
-createSnow();
+
+function drawSnow() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fff";
+  for (let i = 0; i < flakeCount; i++) {
+    let f = flakes[i];
+    ctx.globalAlpha = f.a;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+    ctx.fill();
+    f.y += f.d;
+    f.x += Math.sin(f.y / 30) * 0.5; // легкое покачивание
+    if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+  }
+  requestAnimationFrame(drawSnow);
+}
+drawSnow();
+
+window.addEventListener('resize', () => {
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W; canvas.height = H;
+});
 
 // --- JS ЛОГИКА ---
 function $(id){ return document.getElementById(id); }
@@ -751,11 +698,11 @@ var currentClient = null;
 var meUsername = 'local';
 var meRole = 'user';
 var lastClientsData = [];
-var clientFilter = 'online';
 var audioCtx = null;
 var isMicPlaying = false;
 var zTop = 10;
 var selectedProcPid = null;
+var lastFrameTime = 0, frameCount = 0, currentFps = 0;
 
 function isOnline(c){ return true; }
 function bringToFront(win){ win.style.zIndex = ++zTop; }
@@ -926,8 +873,6 @@ function updateFpsDisplay() {
   }
 }
 
-var lastFrameTime = 0, frameCount = 0, currentFps = 0;
-
 function handleBin(ab){
   var bytes = new Uint8Array(ab);
   var head = '';
@@ -1089,7 +1034,7 @@ function renderClients(clients){
 
   list.forEach(function(c){
     var tr = document.createElement('tr');
-    tr.style.cursor = 'pointer'; tr.style.transition = 'background 0.2s';
+    tr.style.cursor = 'pointer'; tr.style.transition = 'background 0.15s';
     tr.onmouseover = function(){ tr.style.background = 'rgba(255,255,255,0.05)'; };
     tr.onmouseout = function(){ tr.style.background = ''; };
     tr.onclick = function(e){ if (!e.target.closest('button')) selectClient(c.id, c.name); };
@@ -1140,10 +1085,7 @@ window.selectClient = function(id, name){
   window.startStream();
 };
 
-function toggleBuildType(){
-  var stub = $('b_stub');
-  if (stub) { /* stub logic */ }
-}
+function toggleBuildType(){}
 window.toggleBuildType = toggleBuildType;
 window.createBuild = function(){
   var btn = $('btnCreateBuild');
@@ -1283,7 +1225,7 @@ function subscribeForum(){
         var d = doc.data();
         infoThreadsCache.push(Object.assign({ id: doc.id }, d));
         var div = document.createElement('div');
-        div.style.cssText = 'border:1px solid var(--border); padding:12px; margin-bottom:8px; cursor:pointer; background:rgba(0,0,0,0.3); border-radius:8px; transition:all 0.2s;';
+        div.style.cssText = 'border:1px solid var(--border); padding:12px; margin-bottom:8px; cursor:pointer; background:rgba(0,0,0,0.3); border-radius:8px; transition:background 0.15s, border 0.15s;';
         div.onmouseover = function(){ div.style.background = 'rgba(74,158,255,0.1)'; div.style.borderColor = 'var(--border-light)'; };
         div.onmouseout = function(){ div.style.background = 'rgba(0,0,0,0.3)'; div.style.borderColor = 'var(--border)'; };
         div.onclick = function(){ viewThread(doc.id); };
@@ -1323,7 +1265,6 @@ window.createNewThread = function(){
 window.openNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.style.display = 'flex'; };
 window.closeNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.style.display = 'none'; };
 
-// --- INIT ---
 (function init(){
   connectWs();
   var savedAccent = localStorage.getItem('kara_accent');
