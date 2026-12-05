@@ -71,7 +71,7 @@ print(f"[BOOT] ID: {CLIENT_ID}", flush=True)
 ws_conn = None
 ws_loop = None
 ws_lock = threading.Lock()
-_send_queue = queue.Queue(maxsize=300)
+_send_queue = queue.Queue(maxsize=100) # Только для текста
 
 _stream_stop_event = threading.Event()
 _mic_stop_event = threading.Event()
@@ -109,8 +109,7 @@ def send_ws_json(payload):
     _ensure_sender()
     try: data = json.dumps(payload, ensure_ascii=False)
     except: return
-    try: 
-        _send_queue.put_nowait(("txt", data))
+    try: _send_queue.put_nowait(("txt", data))
     except queue.Full:
         for _ in range(50):
             try: _send_queue.get_nowait()
@@ -544,7 +543,6 @@ def stream_webcam():
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
     cap.set(cv2.CAP_PROP_FPS, 15)
     
-    # Сброс первых 5 кадров
     for _ in range(5): cap.read()
     
     try:
@@ -556,7 +554,7 @@ def stream_webcam():
             ok, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 60])
             if ok: 
                 send_ws_bin_direct(b"WEBCAM:" + buf.tobytes())
-            time.sleep(0.066) # 15 fps
+            time.sleep(0.066)
     except: pass
     finally: cap.release()
 
