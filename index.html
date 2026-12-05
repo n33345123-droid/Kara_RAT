@@ -715,6 +715,7 @@ var lastClientsData = [];
 var clientFilter = 'online';
 var pendingFrameOwner = {};
 var pendingMicOwner = {};
+var pendingCamOwner = {}; // Для камеры
 var audioCtx = null;
 var isMicPlaying = false;
 var zTop = 10;
@@ -947,6 +948,7 @@ function connectWs(){
 }
 
 function handleBlob(blob){
+  // Обработка кадров экрана
   if (currentClient && pendingFrameOwner[currentClient]) {
     delete pendingFrameOwner[currentClient];
     var url = URL.createObjectURL(blob);
@@ -959,7 +961,22 @@ function handleBlob(blob){
     var ns = $('noSignal'); if (ns) ns.style.display = 'none';
     return;
   }
+
+  // Обработка камеры
+  if (currentClient && pendingCamOwner[currentClient]) {
+    delete pendingCamOwner[currentClient];
+    var url = URL.createObjectURL(blob);
+    var img = $('screenImg'); // Используем тот же viewer для камеры
+    if (img) {
+      if (img.src && img.src.indexOf('blob:') === 0) URL.revokeObjectURL(img.src);
+      img.src = url;
+      img.style.display = 'block';
+    }
+    var ns = $('noSignal'); if (ns) ns.style.display = 'none';
+    return;
+  }
   
+  // Обработка микрофона
   if (currentClient && pendingMicOwner[currentClient] && isMicPlaying && audioCtx) {
     delete pendingMicOwner[currentClient];
     blob.arrayBuffer().then(function(ab){
@@ -972,7 +989,13 @@ function handleBlob(blob){
         buf.getChannelData(0).set(f32);
         var src = audioCtx.createBufferSource();
         src.buffer = buf;
-        src.connect(audioCtx.destination);
+        
+        // Убираем резкий треск (громкость 0.5)
+        var gain = audioCtx.createGain();
+        gain.gain.value = 0.5;
+        
+        src.connect(gain);
+        gain.connect(audioCtx.destination);
         src.start();
       } catch(e){ console.warn('audio decode', e); }
     });
@@ -989,6 +1012,10 @@ function handleMsg(msg){
     case 'screen_frame_bin':
       if (msg.client_id) pendingFrameOwner[msg.client_id] = true;
       (function(id){ setTimeout(function(){ delete pendingFrameOwner[id]; }, 2000); })(msg.client_id);
+      break;
+    case 'webcam_frame':
+      if (msg.client_id) pendingCamOwner[msg.client_id] = true;
+      (function(id){ setTimeout(function(){ delete pendingCamOwner[id]; }, 2000); })(msg.client_id);
       break;
     case 'mic_frame':
       if (msg.client_id) pendingMicOwner[msg.client_id] = true;
@@ -1119,7 +1146,7 @@ window.selectClient = function(id, name){
     if (audioCtx && audioCtx.state === 'running') audioCtx.suspend();
   }
   currentClient = id;
-  pendingFrameOwner = {}; pendingMicOwner = {};
+  pendingFrameOwner = {}; pendingMicOwner = {}; pendingCamOwner = {};
   setText('targetName', name || id);
   setText('comp_target', name || id);
   var img = $('screenImg');
