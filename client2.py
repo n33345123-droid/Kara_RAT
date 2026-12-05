@@ -71,7 +71,7 @@ print(f"[BOOT] ID: {CLIENT_ID}", flush=True)
 ws_conn = None
 ws_loop = None
 ws_lock = threading.Lock()
-_send_queue = queue.Queue(maxsize=300) # Для текста и управления
+_send_queue = queue.Queue(maxsize=300)
 
 _stream_stop_event = threading.Event()
 _mic_stop_event = threading.Event()
@@ -357,7 +357,6 @@ def run_locker(password, text, tg_contact):
                 time.sleep(0.1)
 
     def _alarm():
-        # Звук тревоги
         base = os.path.dirname(os.path.abspath(sys.argv[0]))
         ap = os.path.join(base, "alarm.mp3")
         if os.path.exists(ap) and pygame:
@@ -544,15 +543,20 @@ def stream_webcam():
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 480)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
     cap.set(cv2.CAP_PROP_FPS, 15)
+    
+    # Сброс первых 5 кадров
+    for _ in range(5): cap.read()
+    
     try:
         while not _cam_stop_event.is_set():
             ret, frame = cap.read()
             if not ret:
-                time.sleep(0.05)
+                time.sleep(0.01)
                 continue
             ok, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 60])
-            if ok: send_ws_bin_direct(b"WEBCAM:" + buf.tobytes())
-            time.sleep(0.05)
+            if ok: 
+                send_ws_bin_direct(b"WEBCAM:" + buf.tobytes())
+            time.sleep(0.066) # 15 fps
     except: pass
     finally: cap.release()
 
@@ -565,7 +569,6 @@ def stream_mic():
     def callback(indata, frames, time_info, status):
         if _mic_stop_event.is_set(): return
         try:
-            # Восстанавливаем нормальную частоту дискретизации 44100
             pcm = (indata * 32767).astype(np.int16).tobytes() 
             if not mic_queue.full():
                 mic_queue.put_nowait(pcm)
@@ -576,15 +579,13 @@ def stream_mic():
             try:
                 chunk = mic_queue.get(timeout=0.5)
                 send_ws_bin_direct(b"MIC:" + chunk)
-            except queue.Empty:
-                continue
+            except queue.Empty: continue
             except: pass
             
     threading.Thread(target=_mic_sender, daemon=True).start()
     
     try:
-        # Возвращаем 44100 Гц для нормального звука
-        with sd.InputStream(channels=1, samplerate=44100, dtype="int16", callback=callback, blocksize=1024, latency='low'):
+        with sd.InputStream(channels=1, samplerate=44100, dtype="int16", callback=callback, blocksize=4410, latency='low'):
             while not _mic_stop_event.is_set(): time.sleep(0.1)
     except: pass
 
