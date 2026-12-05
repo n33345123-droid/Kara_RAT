@@ -81,7 +81,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
     <div class="nav-link" onclick="openWindow('forum')">Форум</div>
     <div class="nav-link" onclick="openWindow('build')">Билдер</div>
     <div class="nav-link" onclick="openWindow('profile')">Профиль</div>
-    <div class="nav-link" onclick="openWindow('subs')">Подписка</div>
     <div class="nav-link" onclick="location.reload()">Обновить</div>
   </div>
   <div class="top-toolbar" style="margin-left:auto; display:flex; align-items:center; gap:12px;">
@@ -109,11 +108,8 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
     <div class="side-item" onclick="openWindow('protect'); setSideActive(this)"><span>Защита</span><span class="count" id="count-protect">0</span></div>
     <div class="side-item" onclick="openWindow('files'); setSideActive(this)"><span>Файлы</span><span class="count">-</span></div>
     <div class="side-item" onclick="openWindow('keylogger'); setSideActive(this)"><span>Кейлоггер</span><span class="count" id="count-keylogger">0</span></div>
-    
-    <div class="sidebar-title">Подписка</div>
-    <div class="side-item" onclick="openWindow('subs'); setSideActive(this)" id="navSubs">
-      <span>Активация ключа</span> <span class="count">-</span>
-    </div>
+
+    <div class="sidebar-title">Админ</div>
     <div class="side-item" onclick="openWindow('keys'); setSideActive(this)" id="navKeys" style="display:none;">
       <span>Генератор ключей</span> <span class="count">-</span>
     </div>
@@ -326,12 +322,9 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
       <button class="xp-btn" onclick="toggleEffect(this, 'make_critical')" style="width:100%;">Неубиваемость ВЫКЛ</button>
     </div>
     <div class="effect-card">
-      <div class="effect-title">Диспетчер задач (Taskmgr)</div>
-      <button class="xp-btn" onclick="toggleEffect(this, 'disable_taskmgr')" style="width:100%;">Блокировка ВЫКЛ</button>
-    </div>
-    <div class="effect-card">
-      <div class="effect-title">Разблокировать диспетчер</div>
-      <button class="xp-btn danger" onclick="sendCmd('enable_taskmgr')" style="width:100%;">Разблокировать</button>
+      <div class="effect-title">Диспетчер задач</div>
+      <div class="effect-desc">Переключает блокировку диспетчера задач (Taskmgr).</div>
+      <button class="xp-btn" onclick="sendCmd('toggle_taskmgr')" style="width:100%;">Переключить</button>
     </div>
     <div class="effect-card">
       <div class="effect-title">Убить ратку</div>
@@ -397,21 +390,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
       <p style="margin-bottom:12px; font-size:13px;">Роль: <span id="pRole">-</span></p>
       <p style="margin-bottom:20px; font-size:13px;">Подписка: <span id="pSub">-</span></p>
       <button class="xp-btn danger" onclick="doLogout()">Выйти</button>
-    </fieldset>
-  </div>
-</div>
-
-<!-- SUBSCRIPTIONS WINDOW -->
-<div class="win" id="win-subs" style="display:none;">
-  <div class="titlebar"><span class="t-text">Активация ключа</span>
-    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
-  </div>
-  <div class="win-body" style="overflow-y:auto;">
-    <fieldset>
-      <legend>Активировать подписку</legend>
-      <p class="effect-desc" style="margin-bottom:16px;">Введи ключ, который ты купил у реселлера.</p>
-      <input id="actKey" placeholder="Ключ активации (KARA-XXXXXX)" class="xp-inp" style="width:100%; margin-bottom:12px; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;">
-      <button class="xp-btn xp-primary" style="width:100%;" onclick="activateSub()">Активировать</button>
     </fieldset>
   </div>
 </div>
@@ -602,14 +580,6 @@ window.uploadAndRun = function() {
 
 window.clearKlLog = function(){ var kl = $('klLog'); if (kl) kl.innerText = '> Лог очищен...'; sendCmd('kl_clear'); };
 window.doLogout = function(){ fetch('/logout').catch(function(){}).finally(function(){ location.reload(); }); };
-window.activateSub = function(){
-  var key = ($('actKey') || {}).value; key = key ? key.trim() : '';
-  if (!key) return alert('Введи ключ!');
-  fetch('/activate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({key:key}) })
-  .then(function(r){ return r.json(); })
-  .then(function(d){ if (d.ok) { alert('Успешно!'); location.reload(); } else alert(d.error || 'Ошибка'); })
-  .catch(function(){ alert('Сервер недоступен'); });
-};
 
 function connectWs(){
   var status = $('wsStatus');
