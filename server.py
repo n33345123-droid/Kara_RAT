@@ -381,8 +381,8 @@ async def _do_notify():
                         "status": "online"
                     })
             await ws.send_text(json.dumps({"type": "clients", "clients": clist}))
-        except Exception as e:
-            print(f"[NOTIFY ERROR] {e}")
+        except Exception:
+            pass
 
 async def notify_clients():
     global _notify_pending
@@ -395,7 +395,8 @@ async def _broadcast_admin(payload: str, owner: str):
             except: pass
 
 def owner_shared_users(owner):
-    return [ws.username for ws in admin_connections.values() if ws.username != owner]
+    # ИСПРАВЛЕНО: используем .get() для словарей
+    return [ws.get("username") for ws in admin_connections.values() if ws.get("username") != owner]
 
 @app.websocket("/ws/admin")
 async def websocket_admin(websocket: WebSocket):
