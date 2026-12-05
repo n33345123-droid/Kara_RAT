@@ -9,7 +9,7 @@
 
 :root{
   --bg-wall: #0a0e17;
-  --panel: rgba(17, 22, 31, 0.9);
+  --panel: rgba(17, 22, 31, 0.95); /* Убрал прозрачность для скорости */
   --panel-2: rgba(26, 32, 44, 0.95);
   --border: rgba(74, 158, 255, 0.15);
   --border-light: rgba(74, 158, 255, 0.3);
@@ -32,27 +32,24 @@ body{
   position: relative;
 }
 
-/* Снег на Canvas (в 100 раз легче DOM) */
+/* ЛЁГКИЙ СНЕГ */
 #snow-canvas {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  pointer-events: none; z-index: 0; opacity: 0.6;
+  pointer-events: none; z-index: 0; opacity: 0.5;
 }
 
-/* Общие стили */
+/* Убрал backdrop-filter, чтобы не лагало при перетаскивании окон */
 .glass {
   background: var(--panel);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.5);
 }
 
 /* Топ бар */
 .topbar{
-  height: 48px; background: rgba(10, 14, 23, 0.85);
+  height: 48px; background: rgba(10, 14, 23, 0.95);
   border-bottom: 1px solid var(--border); display: flex; align-items: center;
   padding: 0 20px; gap: 20px; flex-shrink: 0; z-index: 100;
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
 }
 .logo {
   font-weight: 700; font-size: 16px; color: #fff; letter-spacing: 1px; display: flex; align-items: center; gap: 8px;
@@ -70,7 +67,7 @@ body{
 
 /* Кнопки */
 .btn-sm{
-  background: rgba(26, 32, 44, 0.8); border: 1px solid var(--border); color: var(--text);
+  background: rgba(26, 32, 44, 0.9); border: 1px solid var(--border); color: var(--text);
   padding: 6px 14px; border-radius: 6px; font-size: 11px; cursor: pointer; font-family: var(--font);
   transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   font-weight: 600;
@@ -111,7 +108,7 @@ body{
 }
 .viewer{
   flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
-  background: rgba(0, 0, 0, 0.6); border-radius: 0 0 12px 12px; border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.7); border-radius: 0 0 12px 12px; border: 1px solid var(--border);
   overflow: hidden;
 }
 .viewer img{ max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -145,7 +142,7 @@ body{
 .win.minimized{ display: none; }
 .titlebar{
   height: 40px; display: flex; align-items: center; padding: 0 16px; gap: 10px;
-  background: rgba(26, 32, 44, 0.6); border-radius: 12px 12px 0 0; cursor: move;
+  background: rgba(26, 32, 44, 0.9); border-radius: 12px 12px 0 0; cursor: move;
   border-bottom: 1px solid var(--border);
 }
 .t-text{ flex: 1; font-size: 12px; color: var(--text); font-weight: 700; text-transform: uppercase; }
@@ -196,7 +193,7 @@ fieldset label input, fieldset label select{ flex: 1; min-width: 120px; padding:
 
 <!-- Гирлянда -->
 <div class="garland"></div>
-<!-- Снег на Canvas -->
+<!-- Лёгкий снег на Canvas -->
 <canvas id="snow-canvas"></canvas>
 
 <!-- TOP BAR -->
@@ -622,7 +619,7 @@ fieldset label input, fieldset label select{ flex: 1; min-width: 120px; padding:
 </div>
 
 <!-- Modals -->
-<div id="newThreadModal" class="xp-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:5000; align-items:center; justify-content:center; backdrop-filter:blur(5px);">
+<div id="newThreadModal" class="xp-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:5000; align-items:center; justify-content:center;">
   <div class="xp-dialog" style="background:var(--panel); border:1px solid var(--border); border-radius:12px; min-width:400px; box-shadow:0 20px 60px rgba(0,0,0,0.9);">
     <div class="titlebar" style="border-radius:12px 12px 0 0;"><span class="t-text">Новая тема</span><div class="t-btns"><button class="tb tb-x" onclick="closeNewThreadModal()">×</button></div></div>
     <div class="xp-dialog-body" style="padding:16px;">
@@ -637,20 +634,20 @@ fieldset label input, fieldset label select{ flex: 1; min-width: 120px; padding:
 </div>
 
 <script>
-// --- ЛЁГКИЙ СНЕГ НА CANVAS ---
+// --- ЛЁГКИЙ СНЕГ НА CANVAS (20 снежинок) ---
 const canvas = document.getElementById('snow-canvas');
 const ctx = canvas.getContext('2d');
 let W = window.innerWidth, H = window.innerHeight;
 canvas.width = W; canvas.height = H;
 
 let flakes = [];
-const flakeCount = 60; // столько же, но ОДИН слой вместо 60
+const flakeCount = 20; // УМЕНЬШЕНО ДЛЯ FPS
 
 for (let i = 0; i < flakeCount; i++) {
   flakes.push({
     x: Math.random() * W,
     y: Math.random() * H,
-    r: Math.random() * 2 + 1,
+    r: Math.random() * 1.5 + 1,
     d: Math.random() * 1 + 0.5,
     a: Math.random() * 0.5 + 0.2
   });
@@ -666,7 +663,7 @@ function drawSnow() {
     ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
     ctx.fill();
     f.y += f.d;
-    f.x += Math.sin(f.y / 30) * 0.5; // легкое покачивание
+    f.x += Math.sin(f.y / 30) * 0.5;
     if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
   }
   requestAnimationFrame(drawSnow);
@@ -691,6 +688,24 @@ function appendLog(id, text){
     el.innerText = cur + '\n' + text;
   }
   el.scrollTop = el.scrollHeight;
+}
+
+function updateCounts(){
+  var effectsCount = document.querySelectorAll('#win-effects .effect-card').length;
+  var compCount = document.querySelectorAll('#win-comp .xp-btn').length;
+  var protectCount = document.querySelectorAll('#win-protect .effect-card').length;
+  var lockerCount = document.querySelectorAll('#win-locker .xp-btn').length;
+  var keyloggerCount = document.querySelectorAll('#win-keylogger .xp-btn').length;
+  var pranksCount = document.querySelectorAll('#win-pranks .effect-card').length;
+  var adminCount = document.querySelectorAll('#win-admin_panel .xp-btn').length;
+
+  setText('count-effects', effectsCount);
+  setText('count-comp', compCount);
+  setText('count-protect', protectCount);
+  setText('count-locker', lockerCount);
+  setText('count-keylogger', keyloggerCount);
+  setText('count-pranks', pranksCount > 0 ? pranksCount : '?');
+  setText('count-admin', adminCount > 0 ? adminCount : '-');
 }
 
 var ws = null;
@@ -904,7 +919,8 @@ function handleBin(ab){
       var i16 = new Int16Array(ab.slice(4));
       var f32 = new Float32Array(i16.length);
       for (var j = 0; j < i16.length; j++) f32[j] = i16[j] / 32768.0;
-      var buf = audioCtx.createBuffer(1, f32.length, 44100);
+      // ВАЖНО: частота 8000 Гц, чтобы звук не хрипел
+      var buf = audioCtx.createBuffer(1, f32.length, 8000); 
       buf.getChannelData(0).set(f32);
       var src = audioCtx.createBufferSource();
       src.buffer = buf;
@@ -1267,6 +1283,7 @@ window.closeNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.s
 
 (function init(){
   connectWs();
+  updateCounts();
   var savedAccent = localStorage.getItem('kara_accent');
   if (savedAccent) {
     var el = $('settingAccent'); if (el) el.value = savedAccent;
