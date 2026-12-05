@@ -311,7 +311,7 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
       <h4>Инструкция по запуску (Python)</h4>
       <p>1. Установи <b>Python 3.10+</b> с python.org (галочка "Add Python to PATH").</p>
       <p>2. Установи зависимости:</p>
-      <pre>pip install websockets opencv-python numpy mss pywin32 pyinstaller sounddevice psutil pynput keyboard pygame</pre>
+      <pre>pip install websockets opencv-python numpy mss pywin32 sounddevice psutil pynput keyboard pygame</pre>
       <p>3. Запуск: <code>python имя_файла.py</code></p>
       <p>4. EXE: <code>pyinstaller --noconfirm --onefile --noconsole --collect-all cv2 --collect-all numpy --collect-all mss --collect-all websockets --collect-all sounddevice --hidden-import=tkinter --name "client" имя_файла.py</code></p>
     </div>
@@ -320,7 +320,7 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
 </div>
 
-<!-- LOCKER WINDOW (ОБНОВЛЕНО) -->
+<!-- LOCKER WINDOW -->
 <div class="win" id="win-locker" style="display:none;">
   <div class="titlebar"><span class="t-text">Винлокер (KARA_LOCK)</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -462,7 +462,7 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
 </div>
 
-<!-- EFFECTS WINDOW -->
+<!-- EFFECTS WINDOW (ОБНОВЛЕНО) -->
 <div class="win" id="win-effects" style="display:none;">
   <div class="titlebar"><span class="t-text">Эффекты</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -470,29 +470,35 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="win-body" style="padding:0; overflow:hidden;">
     <div class="effects-wrap">
       <div class="effect-card">
-        <div class="effect-title">синий экран</div>
-        <div class="effect-desc">фейковый bsod на весь экран.</div>
-        <label>длительность</label>
-        <select id="bsod_time"><option>5 сек</option><option>10 сек</option><option>15 сек</option></select>
-        <button class="xp-btn danger" onclick="sendCmd('bsod ' + document.getElementById('bsod_time').value.split(' ')[0])">вызвать bsod</button>
+        <div class="effect-title">Синий экран (BSOD)</div>
+        <div class="effect-desc">Фейковый синий экран на весь экран.</div>
+        <label>Длительность</label>
+        <select id="bsod_time"><option>5</option><option>10</option><option>15</option></select>
+        <button class="xp-btn danger" onclick="sendCmd('bsod ' + document.getElementById('bsod_time').value)">Вызвать BSOD</button>
       </div>
+
       <div class="effect-card">
-        <div class="effect-title">тряска окон</div>
-        <label>длительность</label>
-        <select id="shake_time"><option>5 сек</option><option>10 сек</option></select>
-        <button class="xp-btn" onclick="sendCmd('effect_shake ' + document.getElementById('shake_time').value.split(' ')[0])">трясти</button>
+        <div class="effect-title">Тряска окон</div>
+        <div class="effect-desc">Реально трясет активное окно.</div>
+        <label>Длительность (сек)</label>
+        <select id="shake_time"><option>5</option><option>10</option></select>
+        <button class="xp-btn" onclick="sendCmd('effect_shake ' + document.getElementById('shake_time').value)">Трясти</button>
       </div>
+
       <div class="effect-card">
-        <div class="effect-title">инверсия цветов</div>
-        <label>длительность</label>
-        <select id="invert_time"><option>5 сек</option><option>10 сек</option></select>
-        <button class="xp-btn" onclick="sendCmd('effect_invert ' + document.getElementById('invert_time').value.split(' ')[0])">глюкануть</button>
+        <div class="effect-title">Инверсия цветов</div>
+        <div class="effect-desc">Инвертирует цвета на экране.</div>
+        <label>Длительность (сек)</label>
+        <select id="invert_time"><option>5</option><option>10</option></select>
+        <button class="xp-btn" onclick="sendCmd('effect_invert ' + document.getElementById('invert_time').value)">Глюкануть</button>
       </div>
+
       <div class="effect-card">
-        <div class="effect-title">выключить монитор</div>
-        <label>на сколько</label>
-        <select id="monitor_time"><option>5 сек</option><option>10 сек</option><option>30 сек</option></select>
-        <button class="xp-btn" onclick="sendCmd('effect_monitor ' + document.getElementById('monitor_time').value.split(' ')[0])">выключить</button>
+        <div class="effect-title">Выключить монитор</div>
+        <div class="effect-desc">Гасит экран на время.</div>
+        <label>Длительность (сек)</label>
+        <select id="monitor_time"><option>5</option><option>10</option><option>30</option></select>
+        <button class="xp-btn" onclick="sendCmd('effect_monitor ' + document.getElementById('monitor_time').value)">Выключить монитор</button>
       </div>
     </div>
   </div>
