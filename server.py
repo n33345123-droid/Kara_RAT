@@ -15,7 +15,6 @@ clients = {}
 admin_connections = {}
 active_users = set()
 
-# Безопасные настройки: Render возьмет их из Environment Variables
 TG_TOKEN = os.environ.get("TG_TOKEN", "9211105648:AAHsapmE7rjvx14YT7xv7BzmW9x13iOUiqQ")
 TG_ADMINS = os.environ.get("TG_ADMINS", "8107760465,8631414679").split(",")
 ADMIN_LOGIN = os.environ.get("ADMIN_LOGIN", "Nikt0sarik")
@@ -23,7 +22,6 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "123")
 CONTACT = "@WebKaraTeam"
 PORT = int(os.environ.get("PORT", "10000"))
 
-# Ищем ключ в защищенной папке Render
 try:
     cred_path = "/etc/secrets/firebase-key.json"
     if os.path.exists(cred_path):
@@ -31,7 +29,6 @@ try:
         firebase_admin.initialize_app(cred)
         db = firestore.client()
     else:
-        # Для локального теста
         local_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "firebase-key.json")
         if os.path.exists(local_path):
             cred = credentials.Certificate(local_path)
@@ -347,13 +344,17 @@ async def websocket_admin(websocket: WebSocket):
                 cid, cmd = msg.get("client_id"), msg.get("cmd")
                 target = clients.get(cid)
                 if target and (session.get("role") == "admin" or target.get("owner") == username):
-                    try: await target["ws"].send_text(json.dumps({"cmd": cmd}))
+                    try: 
+                        if target["ws"].client_state == WebSocketState.CONNECTED:
+                            await target["ws"].send_text(json.dumps({"cmd": cmd}))
                     except: pass
             elif msg.get("action") == "message":
                 cid, text = msg.get("client_id"), msg.get("text")
                 target = clients.get(cid)
                 if target and (session.get("role") == "admin" or target.get("owner") == username):
-                    try: await target["ws"].send_text(json.dumps({"type": "message", "text": text}))
+                    try: 
+                        if target["ws"].client_state == WebSocketState.CONNECTED:
+                            await target["ws"].send_text(json.dumps({"type": "message", "text": text}))
                     except: pass
     except: pass
     finally:
@@ -392,6 +393,14 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
                             try:
                                 await ws_admin.send_text(json.dumps({"type": "mic_frame", "client_id": key}))
                                 await ws_admin.send_bytes(bin_data[4:])
+                            except: pass
+                # --- ДОБАВЛЕНО: Обработка камеры ---
+                elif bin_data.startswith(b"WEBCAM:"):
+                    for ws_admin, sess in list(admin_connections.items()):
+                        if sess.get("role") == "admin" or sess.get("username") == info.get("owner"):
+                            try:
+                                await ws_admin.send_text(json.dumps({"type": "webcam_frame", "client_id": key}))
+                                await ws_admin.send_bytes(bin_data[7:])
                             except: pass
                 continue
             if not data.get("text"): continue
