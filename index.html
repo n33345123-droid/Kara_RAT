@@ -31,7 +31,7 @@ body{font-family:var(--font);font-size:12px;color:var(--text);background:#0a0e17
 .center-area{flex:1;display:flex;flex-direction:column;min-width:0;}
 .center-toolbar{min-height:48px;display:flex;align-items:center;padding:8px 16px;gap:8px;border-radius:12px 12px 0 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
 .viewer{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);border-radius:0 0 12px 12px;border:1px solid var(--border);overflow:hidden;}
-.viewer img{max-width:100%;max-height:100%;object-fit:contain;}
+.viewer img,.viewer canvas{max-width:100%;max-height:100%;object-fit:contain;}
 .no-signal{text-align:center;font-family:var(--font-mono);color:var(--text-muted);font-size:14px;line-height:1.8;letter-spacing:2px;animation:pulse 2s infinite;}
 @keyframes pulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
 .sidebar-right{width:320px;display:flex;flex-direction:column;flex-shrink:0;border-radius:12px;}
@@ -145,6 +145,7 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
         <div style="font-size:11px; margin-top:8px;">ПК не выбран</div>
       </div>
       <img id="screenImg" style="display:none;" alt="">
+      <canvas id="screenCanvas" style="display:none;"></canvas>
     </div>
   </div>
 
@@ -506,6 +507,7 @@ var isMicPlaying = false;
 var zTop = 10;
 var selectedProcPid = null;
 var lastFrameTime = 0, frameCount = 0, currentFps = 0;
+window.__micNextTime = 0;
 
 function bringToFront(win){ win.style.zIndex = ++zTop; }
 
@@ -639,24 +641,49 @@ function handleBin(ab){
   for (var i = 0; i < Math.min(8, bytes.length); i++) head += String.fromCharCode(bytes[i]);
 
   if (head.indexOf('SCREEN:') === 0) {
+    var blob = new Blob([ab.slice(7)], {type:'image/jpeg'});
+    var canvas = $('screenCanvas');
     var img = $('screenImg');
-    if (img) {
-      if (img.src && img.src.indexOf('blob:') === 0) URL.revokeObjectURL(img.src);
-      img.src = URL.createObjectURL(new Blob([ab.slice(7)], {type:'image/jpeg'}));
-      img.style.display = 'block';
+
+    if (window.createImageBitmap) {
+      createImageBitmap(blob).then(function(bmp){
+        if (!canvas) return;
+        if (canvas.width !== bmp.width) { canvas.width = bmp.width; canvas.height = bmp.height; }
+        var cctx = canvas.getContext('2d');
+        cctx.drawImage(bmp, 0, 0);
+        bmp.close();
+        canvas.style.display = 'block';
+        if (img) img.style.display = 'none';
+        var ns = $('noSignal'); if (ns) ns.style.display = 'none';
+      }).catch(function(){});
+    } else {
+      if (img) {
+        if (img.src && img.src.indexOf('blob:') === 0) URL.revokeObjectURL(img.src);
+        img.src = URL.createObjectURL(blob);
+        img.style.display = 'block';
+        if (canvas) canvas.style.display = 'none';
+      }
+      var ns = $('noSignal'); if (ns) ns.style.display = 'none';
     }
-    var ns = $('noSignal'); if (ns) ns.style.display = 'none';
     frameCount++; updateFpsDisplay();
     return;
   }
   if (head.indexOf('WEBCAM:') === 0) {
     var camImg = $('camImg');
+    var camWin = $('win-cam');
     if (camImg) {
       if (camImg.src && camImg.src.indexOf('blob:') === 0) URL.revokeObjectURL(camImg.src);
       camImg.src = URL.createObjectURL(new Blob([ab.slice(7)], {type:'image/jpeg'}));
       camImg.style.display = 'block';
       var cn = $('camNoSignal'); if (cn) cn.style.display = 'none';
     }
+    if (camWin && camWin.style.display === 'none') {
+      camWin.style.display = 'flex';
+      if (!camWin.dataset.placed) { camWin.style.top = '100px'; camWin.style.left = '100px'; camWin.dataset.placed = '1'; }
+      bringToFront(camWin);
+      setText('camTarget', 'Камера — ' + (currentClient || ''));
+    }
+    frameCount++;
     return;
   }
   if (head.indexOf('MIC:') === 0 && isMicPlaying && audioCtx) {
@@ -664,14 +691,19 @@ function handleBin(ab){
       var i16 = new Int16Array(ab.slice(4));
       var f32 = new Float32Array(i16.length);
       for (var j = 0; j < i16.length; j++) f32[j] = i16[j] / 32768.0;
-      
-      var buf = audioCtx.createBuffer(1, f32.length, 44100); 
+
+      var buf = audioCtx.createBuffer(1, f32.length, 48000);
       buf.getChannelData(0).set(f32);
       var src = audioCtx.createBufferSource();
       src.buffer = buf;
       src.connect(audioCtx.destination);
-      src.start();
-    } catch(e){}
+      var now = audioCtx.currentTime;
+      if (!window.__micNextTime || window.__micNextTime < now) {
+        window.__micNextTime = now + 0.02;
+      }
+      src.start(window.__micNextTime);
+      window.__micNextTime += buf.duration;
+    } catch(e){ console.error('MIC error', e); }
   }
 }
 
@@ -746,7 +778,7 @@ window.toggleCam = function(btn) {
 
 window.startStream = function(){
   if (!currentClient) return;
-  wsSend({ action:'command', client_id:currentClient, cmd:'stream 30 80 1280' }); // Вернул 30 FPS и 1280 ширину
+  wsSend({ action:'command', client_id:currentClient, cmd:'stream 12 40 800' });
 };
 window.stopStream = function(){
   if (!currentClient) return;
@@ -755,8 +787,8 @@ window.stopStream = function(){
 window.toggleMic = function(btn){
   if (!requireClient()) return;
   if (!audioCtx) {
-    try { 
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive', sampleRate: 44100 }); 
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     } catch(e){ return; }
   }
   if (isMicPlaying) {
@@ -767,6 +799,7 @@ window.toggleMic = function(btn){
   } else {
     if (audioCtx.state === 'suspended') audioCtx.resume();
     isMicPlaying = true;
+    window.__micNextTime = 0;
     wsSend({ action:'command', client_id:currentClient, cmd:'start_mic' });
     if (btn) { btn.classList.add('active'); btn.innerText = '🎤 Микрофон ВКЛ'; }
   }
@@ -858,6 +891,12 @@ window.selectClient = function(id, name){
   setText('comp_target', name || id);
   var img = $('screenImg');
   if (img) { img.src = ''; img.style.display = 'none'; }
+  var canvas = $('screenCanvas');
+  if (canvas) {
+    var cctx = canvas.getContext('2d');
+    cctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.display = 'none';
+  }
   var ns = $('noSignal');
   if (ns) {
     ns.style.display = 'block';
