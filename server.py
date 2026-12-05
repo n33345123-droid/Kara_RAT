@@ -15,7 +15,6 @@ clients = {}
 admin_connections = {}
 active_users = set()
 
-# Очередь бинарников для каждого админа
 _admin_bin_queues = {}
 _admin_bin_tasks = {}
 
@@ -226,8 +225,9 @@ async def share_client(request: Request, data: ShareData):
     if not session: return JSONResponse({"error": "Not auth"}, status_code=401)
     
     def _do():
-        doc = db.collection("client_tokens").document(data.client_id.lower()).get()
-        if not doc.exists: return False, "Client not found"
+        # Ищем лицензию (билд), к которой относится этот клиент
+        doc = db.collection("client_tokens").document(data.client_id.lower().rsplit('_', 1)[0]).get()
+        if not doc.exists: return False, "License not found"
         info = doc.to_dict()
         if info.get("owner") != session["username"]: return False, "Not your client"
         
@@ -286,10 +286,11 @@ async def build_exe(request: Request, name: str = Form("client"), mutex: str = F
     except FileNotFoundError: return JSONResponse({"error": "client2.py not found"}, status_code=500)
 
     token = secrets.token_urlsafe(24)
-    # ФИКС: приводим client_id к нижнему регистру СРАЗУ при создании
-    client_id = f"{safe_name.lower()}_{secrets.token_hex(3)}"
+    
+    # Генерируем уникальный LICENSE ID для этого билда
+    license_id = f"{safe_name.lower()}_{secrets.token_hex(4)}"
 
-    config = {"owner": owner, "server": base_url, "token": token, "client_id": client_id, "mutex": mutex, "antivps": antivps}
+    config = {"owner": owner, "server": base_url, "token": token, "license_id": license_id, "mutex": mutex, "antivps": antivps}
     key = "Nikt0Key"
     encrypted = "".join(chr(ord(ch) ^ ord(key[i % len(key)])) for i, ch in enumerate(json.dumps(config)))
     enc_b64 = base64.b64encode(encrypted.encode()).decode()
@@ -297,10 +298,10 @@ async def build_exe(request: Request, name: str = Form("client"), mutex: str = F
     final_payload = payload_code.replace('CFG_B64 = "CFG_B64"', f'CFG_B64 = "{enc_b64}"').replace('CFG_KEY = "CFG_KEY"', f'CFG_KEY = "{key}"')
 
     def _reg():
-        db.collection("client_tokens").document(client_id).set({"token": token, "owner": owner, "name": client_id, "shared_with": []})
+        db.collection("client_tokens").document(license_id).set({"token": token, "owner": owner, "name": license_id, "shared_with": []})
     await _to_thread(_reg)
     
-    print(f"[BUILD] Created client {client_id} for owner {owner}", flush=True)
+    print(f"[BUILD] Created license {license_id} for owner {owner}", flush=True)
 
     if build_type == "py" or stub == "python":
         compressed = zlib.compress(final_payload.encode())
@@ -499,31 +500,33 @@ async def websocket_admin(websocket: WebSocket):
         print(f"[WS ADMIN] {username} disconnected", flush=True)
 
 @app.websocket("/ws/client/{client_id}")
-async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""):
+async def websocket_client(websocket: WebSocket, client_id: str, token: str = "", owner: str = ""):
     await websocket.accept()
     key = client_id.lower()
+    
+    # Вытаскиваем license_id из client_id
+    license_id = key.rsplit('_', 1)[0]
 
     def _check_owner_license():
         try:
-            doc = db.collection("client_tokens").document(key).get()
+            doc = db.collection("client_tokens").document(license_id).get()
             if not doc.exists: 
-                print(f"[WS CLIENT] Client {key} NOT FOUND in client_tokens", flush=True)
+                print(f"[WS CLIENT] License {license_id} NOT FOUND", flush=True)
                 return None
             info = doc.to_dict()
-            owner = info.get("owner")
-            print(f"[WS CLIENT] Found {key}, owner={owner}", flush=True)
-            users = list(_w(db.collection("users"), "username", "==", owner).limit(1).stream())
+            owner_name = info.get("owner")
+            users = list(_w(db.collection("users"), "username", "==", owner_name).limit(1).stream())
             if not users: 
-                print(f"[WS CLIENT] Owner {owner} NOT FOUND in users", flush=True)
+                print(f"[WS CLIENT] Owner {owner_name} NOT FOUND", flush=True)
                 return None
             u = users[0].to_dict()
             if u.get("banned"): 
-                print(f"[WS CLIENT] Owner {owner} is BANNED", flush=True)
+                print(f"[WS CLIENT] Owner {owner_name} is BANNED", flush=True)
                 return None
             if u.get("role") != "admin":
                 exp = _parse_iso(u.get("expires_at"))
                 if not exp or _now() > exp: 
-                    print(f"[WS CLIENT] Owner {owner} subscription EXPIRED or MISSING", flush=True)
+                    print(f"[WS CLIENT] Owner {owner_name} EXPIRED", flush=True)
                     return None
             return info
         except Exception as e:
@@ -539,13 +542,13 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
         "ws": websocket, 
         "owner": info.get("owner", "Unknown"), 
         "last_seen": time.time(), 
-        "name": info.get("name", key),
+        "name": client_id, # Имя ПК с HWID
         "shared_with": info.get("shared_with", [])
     }
-    print(f"[WS CLIENT] {key} CONNECTED successfully, owner={info.get('owner')}", flush=True)
+    print(f"[WS CLIENT] {key} CONNECTED, license={license_id}, owner={info.get('owner')}", flush=True)
     await notify_clients()
 
-    MAX_BIN = 2 * 1024 * 1024
+    MAX_BIN = 50 * 1024 * 1024
 
     try:
         while True:
