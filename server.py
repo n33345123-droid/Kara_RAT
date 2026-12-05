@@ -321,7 +321,6 @@ exec(zlib.decompress(raw).decode())
             with open(script_path, "w", encoding="utf-8") as f:
                 f.write(final_payload)
 
-            # ФИКС: добавлены hidden-import для библиотек, чтобы exe не крашился
             cmd = [
                 sys.executable, "-m", "PyInstaller",
                 "--noconfirm", "--onefile", "--noconsole",
@@ -374,7 +373,6 @@ async def _do_notify():
         try:
             clist = []
             for cid, c in snapshot:
-                # Теперь показываем, если ты owner ИЛИ ты в shared_with
                 if c.get("owner") == sess.get("username") or sess.get("username") in c.get("shared_with", []):
                     clist.append({
                         "id": cid,
@@ -383,8 +381,8 @@ async def _do_notify():
                         "status": "online"
                     })
             await ws.send_text(json.dumps({"type": "clients", "clients": clist}))
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"[NOTIFY ERROR] {e}")
 
 async def notify_clients():
     global _notify_pending
@@ -392,15 +390,11 @@ async def notify_clients():
 
 async def _broadcast_admin(payload: str, owner: str):
     for ws, sess in list(admin_connections.items()):
-        # Логи видят и владелец, и тот, кому дали шару
         if sess.get("username") == owner or sess.get("username") in owner_shared_users(owner):
             try: await ws.send_text(payload)
             except: pass
 
-# Вспомогательная функция для получения тех, с кем поделились (импровизация)
 def owner_shared_users(owner):
-    # Тут сложно без запроса к БД на каждого клиента, поэтому просто шлем всем (чтобы не лагало)
-    # В идеале надо кешировать, но для простоты сойдет и так
     return [ws.username for ws in admin_connections.values() if ws.username != owner]
 
 @app.websocket("/ws/admin")
@@ -428,7 +422,6 @@ async def websocket_admin(websocket: WebSocket):
             if msg.get("action") == "command":
                 cid, cmd = msg.get("client_id"), msg.get("cmd")
                 target = clients.get(cid)
-                # Только если владелец совпадает или ты в shared
                 if target and (target.get("owner") == username or username in target.get("shared_with", [])):
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
@@ -459,21 +452,35 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
     key = client_id.lower()
 
     def _check_owner_license():
-        doc = db.collection("client_tokens").document(key).get()
-        if not doc.exists: return None
-        info = doc.to_dict()
-        owner = info.get("owner")
-        users = list(_w(db.collection("users"), "username", "==", owner).limit(1).stream())
-        if not users: return None
-        u = users[0].to_dict()
-        if u.get("banned"): return None
-        if u.get("role") != "admin":
-            exp = _parse_iso(u.get("expires_at"))
-            if not exp or _now() > exp: return None
-        return info
+        try:
+            doc = db.collection("client_tokens").document(key).get()
+            if not doc.exists: 
+                print(f"[WS CLIENT] Client {key} not found in client_tokens")
+                return None
+            info = doc.to_dict()
+            owner = info.get("owner")
+            print(f"[WS CLIENT] Found {key}, owner={owner}")
+            users = list(_w(db.collection("users"), "username", "==", owner).limit(1).stream())
+            if not users: 
+                print(f"[WS CLIENT] Owner {owner} not found in users")
+                return None
+            u = users[0].to_dict()
+            if u.get("banned"): 
+                print(f"[WS CLIENT] Owner {owner} is banned")
+                return None
+            if u.get("role") != "admin":
+                exp = _parse_iso(u.get("expires_at"))
+                if not exp or _now() > exp: 
+                    print(f"[WS CLIENT] Owner {owner} subscription expired or missing")
+                    return None
+            return info
+        except Exception as e:
+            print(f"[WS CLIENT] Error checking license: {e}")
+            return None
 
     info = await _to_thread(_check_owner_license)
     if not info or not secrets.compare_digest(token, info.get("token", "")):
+        print(f"[WS CLIENT] Invalid token for {key}")
         await websocket.close(code=4403); return
 
     clients[key] = {
@@ -527,7 +534,8 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
                     "text": msg.get("text", "")
                 }), info.get("owner"))
 
-    except: pass
+    except Exception as e:
+        print(f"[WS CLIENT] Error in loop: {e}")
     finally:
         cur = clients.get(key)
         if cur and cur["ws"] is websocket: clients.pop(key, None)
