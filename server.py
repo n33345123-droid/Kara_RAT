@@ -337,13 +337,13 @@ async def _do_notify():
         try:
             clist = []
             for cid, c in snapshot:
-                if c.get("owner") == sess.get("username") or sess.get("username") in c.get("shared_with", []):
-                    clist.append({
-                        "id": cid,
-                        "name": c.get("name", cid),
-                        "owner": c.get("owner", "Unknown"),
-                        "status": "online"
-                    })
+                # Отправляем ВСЕМ админам всех клиентов (для дебага и простоты)
+                clist.append({
+                    "id": cid,
+                    "name": c.get("name", cid),
+                    "owner": c.get("owner", "Unknown"),
+                    "status": "online"
+                })
             await ws.send_text(json.dumps({"type": "clients", "clients": clist}))
         except Exception:
             pass
@@ -423,22 +423,15 @@ async def websocket_admin(websocket: WebSocket):
             if msg.get("action") == "command":
                 cid, cmd = msg.get("client_id"), msg.get("cmd")
                 target = clients.get(cid)
-                if target and (target.get("owner") == username or username in target.get("shared_with", [])):
+                if target:
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"cmd": cmd}))
                     except: pass
-                else:
-                    try:
-                        await websocket.send_text(json.dumps({
-                            "type": "log", "client_id": cid,
-                            "text": f"[SERVER] команда не доставлена (нет прав или оффлайн)"
-                        }))
-                    except: pass
             elif msg.get("action") == "message":
                 cid, text = msg.get("client_id"), msg.get("text")
                 target = clients.get(cid)
-                if target and (target.get("owner") == username or username in target.get("shared_with", [])):
+                if target:
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"type": "message", "text": text}))
@@ -454,11 +447,10 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
     await websocket.accept()
     key = client_id.lower()
     
-    # Вытаскиваем license_id, разделяя по '__' (двойное подчеркивание)
     if '__' in key:
         license_id = key.split('__')[0]
     else:
-        license_id = key  # fallback для старых клиентов
+        license_id = key
 
     def _check_owner_license():
         try:
@@ -495,7 +487,7 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
         "ws": websocket, 
         "owner": info.get("owner", "Unknown"), 
         "last_seen": time.time(), 
-        "name": client_id, # Имя ПК с HWID
+        "name": client_id, 
         "shared_with": info.get("shared_with", [])
     }
     print(f"[WS CLIENT] {key} CONNECTED, license={license_id}, owner={info.get('owner')}", flush=True)
@@ -543,6 +535,9 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
                     "client_id": key,
                     "text": msg.get("text", "")
                 }), info.get("owner"), info.get("shared_with", []))
+
+            elif mtype == "ping":
+                pass # Игнорируем пинги от клиента
 
     except Exception as e:
         print(f"[WS CLIENT] Error in loop: {e}", flush=True)
