@@ -598,7 +598,6 @@ def stream_mic():
     mic_queue = queue.Queue(maxsize=8)
     chunk_count = [0]
 
-    # high-pass filter (remove rumble)
     b, a = None, None
     if HAVE_SCIPY:
         try:
@@ -609,17 +608,25 @@ def stream_mic():
     def callback(indata, frames, time_info, status):
         if _mic_stop_event.is_set(): return
         try:
-            x = indata[:, 0].astype(np.float32)
+            # ИСПРАВЛЕНИЕ: приводим int16 к float32 в диапазоне -1.0 .. 1.0
+            if indata.dtype == np.int16:
+                x = indata[:, 0].astype(np.float32) / 32768.0
+            else:
+                x = indata[:, 0].astype(np.float32)
+
             # high-pass
             if b is not None:
                 y = lfilter(b, a, x).astype(np.float32)
             else:
                 y = x
+
             # noise gate
             rms = float(np.sqrt(np.mean(y**2)))
             if rms < 0.008:
                 y = np.zeros_like(y)
-            pcm = (y * 32767).astype(np.int16).tobytes()
+
+            # обратно в int16
+            pcm = np.clip(y * 32767.0, -32768, 32767).astype(np.int16).tobytes()
             if mic_queue.full():
                 try: mic_queue.get_nowait()
                 except: pass
