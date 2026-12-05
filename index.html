@@ -29,7 +29,7 @@ body{font-family:var(--font);font-size:12px;color:var(--text);background:#0a0e17
 .side-item .count{font-size:10px;color:var(--text);background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:12px;}
 .sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding:16px 20px;font-size:10px;color:var(--text-muted);line-height:1.8;}
 .center-area{flex:1;display:flex;flex-direction:column;min-width:0;}
-.center-toolbar{height:48px;display:flex;align-items:center;padding:0 16px;gap:8px;border-radius:12px 12px 0 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.center-toolbar{min-height:48px;display:flex;align-items:center;padding:8px 16px;gap:8px;border-radius:12px 12px 0 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
 .viewer{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);border-radius:0 0 12px 12px;border:1px solid var(--border);overflow:hidden;}
 .viewer img{max-width:100%;max-height:100%;object-fit:contain;}
 .no-signal{text-align:center;font-family:var(--font-mono);color:var(--text-muted);font-size:14px;line-height:1.8;letter-spacing:2px;animation:pulse 2s infinite;}
@@ -189,7 +189,12 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
     </div>
     <div class="listbox-wrap" style="margin:12px; border-radius:8px; overflow:hidden;">
       <table class="xp-table" style="width:100%; border-collapse:collapse; font-size:12px;">
-        <thead><tr style="background:rgba(26,32,44,0.8);"><th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Имя</th><th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Владелец</th><th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Статус</th><th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Действие</th></tr></thead>
+        <thead><tr style="background:rgba(26,32,44,0.8);">
+          <th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Имя</th>
+          <th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Владелец</th>
+          <th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Статус</th>
+          <th style="padding:10px; text-align:left; color:var(--text-muted); font-weight:600;">Действие</th>
+        </tr></thead>
         <tbody id="clientBody"></tbody>
       </table>
     </div>
@@ -270,12 +275,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
         <select id="invert_time" style="width:100%; margin-bottom:12px; padding:8px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;"><option>5</option><option>10</option></select>
         <button class="xp-btn" onclick="sendCmd('effect_invert ' + document.getElementById('invert_time').value)" style="width:100%;">Глюкануть</button>
       </div>
-      <div class="effect-card">
-        <div class="effect-title">Выключить монитор</div>
-        <div class="effect-desc">Гасит экран на время.</div>
-        <select id="monitor_time" style="width:100%; margin-bottom:12px; padding:8px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;"><option>5</option><option>10</option><option>30</option></select>
-        <button class="xp-btn" onclick="sendCmd('effect_monitor ' + document.getElementById('monitor_time').value)" style="width:100%;">Выключить монитор</button>
-      </div>
     </div>
   </div>
 </div>
@@ -312,19 +311,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
         <button class="xp-btn xp-primary" style="flex:1" onclick="sendCmd('sys_cpu')">CPU / RAM</button>
       </div>
     </fieldset>
-    <fieldset>
-      <legend>Диспетчер задач</legend>
-      <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <button class="xp-btn" onclick="sendCmd('sys_procs')">Обновить список</button>
-        <button class="xp-btn danger" onclick="killProc()">Убить выбранный</button>
-      </div>
-      <div style="height:250px; background:rgba(0,0,0,0.5); border:1px solid var(--border); overflow-y:auto; border-radius:8px;" id="procList">
-        <table class="xp-table" style="width:100%; border-collapse:collapse; font-size:11px;">
-          <thead><tr style="background:rgba(26,32,44,0.8);"><th style="padding:8px; text-align:left; color:var(--text-muted);">PID</th><th style="padding:8px; text-align:left; color:var(--text-muted);">Имя</th></tr></thead>
-          <tbody id="procBody"><tr><td colspan="2" style="color:var(--text-muted); text-align:center; padding:20px;">Нажми "Обновить список"</td></tr></tbody>
-        </table>
-      </div>
-    </fieldset>
   </div>
 </div>
 
@@ -337,16 +323,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
     <div class="effect-card">
       <div class="effect-title">Режим неубиваемости</div>
       <button class="xp-btn" onclick="toggleEffect(this, 'make_critical')" style="width:100%;">Неубиваемость ВЫКЛ</button>
-    </div>
-    <div class="effect-card">
-      <div class="effect-title">Диспетчер задач (Taskmgr)</div>
-      <div class="effect-desc">Блокирует Taskmgr (Ctrl+Shift+Esc).</div>
-      <button class="xp-btn" onclick="toggleEffect(this, 'disable_taskmgr')" style="width:100%;">Блокировка ВЫКЛ</button>
-    </div>
-    <div class="effect-card">
-      <div class="effect-title">Разблокировать диспетчер</div>
-      <div class="effect-desc">Снимает блокировку с диспетчера задач.</div>
-      <button class="xp-btn danger" onclick="sendCmd('enable_taskmgr')" style="width:100%;">Разблокировать</button>
     </div>
     <div class="effect-card">
       <div class="effect-title">Убить ратку</div>
@@ -459,6 +435,32 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
       <thead><tr style="background:rgba(26,32,44,0.8);"><th style="padding:10px; text-align:left; color:var(--text-muted);">Username</th><th style="padding:10px; text-align:left; color:var(--text-muted);">Роль</th><th style="padding:10px; text-align:left; color:var(--text-muted);">Подписка</th><th style="padding:10px; text-align:left; color:var(--text-muted);">Статус</th><th style="padding:10px; text-align:left; color:var(--text-muted);">Действия</th></tr></thead>
       <tbody id="adminUserBody"></tbody>
     </table>
+  </div>
+</div>
+
+<!-- МОДАЛКА ШАРИНГА -->
+<div id="shareModal" class="xp-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:5000; align-items:center; justify-content:center;">
+  <div class="xp-dialog" style="background:var(--panel); border:1px solid var(--border); border-radius:12px; min-width:350px; box-shadow:0 20px 60px rgba(0,0,0,0.9);">
+    <div class="titlebar" style="border-radius:12px 12px 0 0;"><span class="t-text">Поделиться ПК</span><div class="t-btns"><button class="tb tb-x" onclick="closeShareModal()">×</button></div></div>
+    <div class="xp-dialog-body" style="padding:16px;">
+      <p style="margin-bottom:12px; font-size:12px; color:var(--text-muted);">Введите логин пользователя, которому хотите дать доступ к этому ПК.</p>
+      <input id="shareTargetName" class="xp-inp" placeholder="Никнейм друга..." style="width:100%; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff; margin-bottom:12px;">
+      <button class="xp-btn xp-primary" style="width:100%;" onclick="submitShare()">Поделиться доступом</button>
+    </div>
+  </div>
+</div>
+
+<div id="newThreadModal" class="xp-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:5000; align-items:center; justify-content:center;">
+  <div class="xp-dialog" style="background:var(--panel); border:1px solid var(--border); border-radius:12px; min-width:400px; box-shadow:0 20px 60px rgba(0,0,0,0.9);">
+    <div class="titlebar" style="border-radius:12px 12px 0 0;"><span class="t-text">Новая тема</span><div class="t-btns"><button class="tb tb-x" onclick="closeNewThreadModal()">×</button></div></div>
+    <div class="xp-dialog-body" style="padding:16px;">
+      <input id="newThreadTitle" class="xp-inp" placeholder="Заголовок..." style="width:100%; margin-bottom:12px; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;">
+      <textarea id="newThreadContent" class="xp-inp" style="width:100%; height:120px; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff; resize:vertical;" placeholder="Текст..."></textarea>
+    </div>
+    <div class="xp-dialog-foot" style="padding:12px; display:flex; gap:12px; justify-content:flex-end; border-top:1px solid var(--border);">
+      <button class="xp-btn" onclick="closeNewThreadModal()">Отмена</button>
+      <button class="xp-btn xp-primary" onclick="createNewThread()">Опубликовать</button>
+    </div>
   </div>
 </div>
 
@@ -654,7 +656,7 @@ function handleBin(ab){
       var i16 = new Int16Array(ab.slice(4));
       var f32 = new Float32Array(i16.length);
       for (var j = 0; j < i16.length; j++) f32[j] = i16[j] / 32768.0;
-      var buf = audioCtx.createBuffer(1, f32.length, 8000); 
+      var buf = audioCtx.createBuffer(1, f32.length, 44100); 
       buf.getChannelData(0).set(f32);
       var src = audioCtx.createBufferSource();
       src.buffer = buf;
@@ -798,11 +800,24 @@ function renderClients(clients){
     var tdName = document.createElement('td'); tdName.style.padding = '10px'; tdName.textContent = c.name || '?';
     var tdOwner = document.createElement('td'); tdOwner.style.padding = '10px'; tdOwner.style.color = 'var(--accent)'; tdOwner.textContent = c.owner || 'Unknown';
     var tdStat = document.createElement('td'); tdStat.style.padding = '10px'; tdStat.innerHTML = '<span style="color:var(--green); font-weight:bold; font-size:10px; background:rgba(74,208,74,0.1); padding:4px 8px; border-radius:12px; border:1px solid rgba(74,208,74,0.3);">online</span>';
+    
     var tdAct = document.createElement('td'); tdAct.style.padding = '10px';
     var kill = document.createElement('button');
-    kill.className = 'xp-btn danger'; kill.style.cssText = 'padding:4px 10px; font-size:10px;'; kill.textContent = 'Kill';
+    kill.className = 'xp-btn danger'; kill.style.cssText = 'padding:4px 8px; font-size:10px; margin-right:4px;'; kill.textContent = 'Kill';
     kill.onclick = function(e){ e.stopPropagation(); wsSend({ action:'command', client_id:c.id, cmd:'kill_client' }); };
+    
+    // Кнопка Поделиться (только если это твой ПК)
+    var shareBtn = document.createElement('button');
+    shareBtn.className = 'xp-btn xp-primary'; shareBtn.style.cssText = 'padding:4px 8px; font-size:10px;'; shareBtn.textContent = 'Share';
+    shareBtn.onclick = function(e){ 
+      e.stopPropagation(); 
+      window.shareClientId = c.id;
+      openShareModal();
+    };
+    
     tdAct.appendChild(kill);
+    if (c.owner === meUsername) tdAct.appendChild(shareBtn);
+    
     tr.appendChild(tdName); tr.appendChild(tdOwner); tr.appendChild(tdStat); tr.appendChild(tdAct);
     tbody.appendChild(tr);
 
@@ -967,6 +982,31 @@ function loadKeys(){
       });
     }).catch(function(){ list.innerHTML = 'Ошибка загрузки'; });
 }
+
+window.shareClientId = null;
+window.openShareModal = function(){ var m = $('shareModal'); if (m) m.style.display = 'flex'; };
+window.closeShareModal = function(){ var m = $('shareModal'); if (m) m.style.display = 'none'; };
+window.submitShare = function() {
+  var target = $('shareTargetName').value.trim();
+  if (!target) return alert('Введи ник друга!');
+  if (!window.shareClientId) return alert('Ошибка выбора ПК');
+  
+  fetch('/share_client', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ client_id: window.shareClientId, target_username: target })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.ok) {
+      alert('Успешно! ПК теперь виден пользователю ' + target);
+      closeShareModal();
+    } else {
+      alert('Ошибка: ' + (d.error || 'Не удалось поделиться'));
+    }
+  })
+  .catch(() => alert('Сервер недоступен'));
+};
 
 let firebaseDb = null, firebaseLoading = false, infoThreadsCache = [];
 function loadForum(){
