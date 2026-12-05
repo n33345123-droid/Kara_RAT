@@ -125,8 +125,6 @@ async def activate(request: Request, data: ActivateData):
     if not docs: return JSONResponse({"error": "User not found"}, status_code=404)
     u = docs[0]
     
-    # Убрана проверка пароля. Теперь активация по одному ключу.
-    
     keys = list(_w(db.collection("keys"), "key", "==", data.key).limit(1).stream())
     if not keys: return JSONResponse({"error": "Invalid key"}, status_code=400)
     k_doc = keys[0]; k_d = k_doc.to_dict()
@@ -344,7 +342,8 @@ async def _do_notify():
         try:
             clist = []
             for cid, c in snapshot:
-                if sess.get("role") == "admin" or c.get("owner") == sess.get("username"):
+                # Только свои ПК
+                if c.get("owner") == sess.get("username"):
                     clist.append({
                         "id": cid,
                         "name": c.get("name", cid),
@@ -361,7 +360,8 @@ async def notify_clients():
 
 async def _broadcast_admin(payload: str, owner: str):
     for ws, sess in list(admin_connections.items()):
-        if sess.get("role") == "admin" or sess.get("username") == owner:
+        # Только владельцу
+        if sess.get("username") == owner:
             try: await ws.send_text(payload)
             except: pass
 
@@ -390,7 +390,8 @@ async def websocket_admin(websocket: WebSocket):
             if msg.get("action") == "command":
                 cid, cmd = msg.get("client_id"), msg.get("cmd")
                 target = clients.get(cid)
-                if target and (session.get("role") == "admin" or target.get("owner") == username):
+                # Только если владелец совпадает
+                if target and target.get("owner") == username:
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"cmd": cmd}))
@@ -399,13 +400,13 @@ async def websocket_admin(websocket: WebSocket):
                     try:
                         await websocket.send_text(json.dumps({
                             "type": "log", "client_id": cid,
-                            "text": f"[SERVER] команда не доставлена: target={'online' if target else 'offline'}"
+                            "text": f"[SERVER] команда не доставлена (нет прав или оффлайн)"
                         }))
                     except: pass
             elif msg.get("action") == "message":
                 cid, text = msg.get("client_id"), msg.get("text")
                 target = clients.get(cid)
-                if target and (session.get("role") == "admin" or target.get("owner") == username):
+                if target and target.get("owner") == username:
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"type": "message", "text": text}))
@@ -448,7 +449,7 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
             if "bytes" in data and data["bytes"]:
                 bin_data = data["bytes"]
                 for ws_admin, sess in list(admin_connections.items()):
-                    if sess.get("role") == "admin" or sess.get("username") == info.get("owner"):
+                    if sess.get("username") == info.get("owner"):
                         try:
                             await ws_admin.send_bytes(bin_data)
                         except Exception:
