@@ -26,7 +26,6 @@ body{font-family:var(--font);font-size:12px;color:var(--text);background:#0a0e17
 .side-item{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;cursor:pointer;color:var(--text-muted);transition:all 0.15s ease;border-left:3px solid transparent;font-weight:600;}
 .side-item:hover{color:var(--text);background:rgba(255,255,255,0.03);}
 .side-item.active{color:#fff;background:rgba(74,158,255,0.1);border-left-color:var(--accent);}
-.side-item .count{font-size:10px;color:var(--text);background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:12px;}
 .sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding:16px 20px;font-size:10px;color:var(--text-muted);line-height:1.8;}
 .center-area{flex:1;display:flex;flex-direction:column;min-width:0;}
 .center-toolbar{min-height:48px;display:flex;align-items:center;padding:8px 16px;gap:8px;border-radius:12px 12px 0 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
@@ -131,25 +130,25 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   <div class="sidebar-left glass">
     <div class="sidebar-title">Пульт</div>
     <div class="side-item active" onclick="openWindow('users'); setSideActive(this)">
-      <span>Пользователи</span> <span class="count" id="leftVictimCount">0</span>
+      <span>Пользователи</span>
     </div>
     <div class="sidebar-title">Инструменты</div>
-    <div class="side-item" onclick="openWindow('effects'); setSideActive(this)"><span>Эффекты</span><span class="count" id="count-effects">0</span></div>
-    <div class="side-item" onclick="openWindow('locker'); setSideActive(this)"><span>Винлокер</span><span class="count" id="count-locker">0</span></div>
-    <div class="side-item" onclick="openWindow('comp'); setSideActive(this)"><span>Компьютер</span><span class="count" id="count-comp">0</span></div>
-    <div class="side-item" onclick="openWindow('pranks'); setSideActive(this)"><span>Приколы</span><span class="count" id="count-pranks">0</span></div>
+    <div class="side-item" onclick="openWindow('effects'); setSideActive(this)"><span>Эффекты</span></div>
+    <div class="side-item" onclick="openWindow('locker'); setSideActive(this)"><span>Винлокер</span></div>
+    <div class="side-item" onclick="openWindow('comp'); setSideActive(this)"><span>Компьютер</span></div>
+    <div class="side-item" onclick="openWindow('pranks'); setSideActive(this)"><span>Приколы</span></div>
     <div class="sidebar-title">Система</div>
-    <div class="side-item" onclick="openWindow('protect'); setSideActive(this)"><span>Защита</span><span class="count" id="count-protect">0</span></div>
-    <div class="side-item" onclick="openWindow('files'); setSideActive(this)"><span>Файлы</span><span class="count">-</span></div>
-    <div class="side-item" onclick="openWindow('keylogger'); setSideActive(this)"><span>Кейлоггер</span><span class="count" id="count-keylogger">0</span></div>
+    <div class="side-item" onclick="openWindow('protect'); setSideActive(this)"><span>Защита</span></div>
+    <div class="side-item" onclick="openWindow('files'); setSideActive(this)"><span>Файлы</span></div>
+    <div class="side-item" onclick="openWindow('keylogger'); setSideActive(this)"><span>Кейлоггер</span></div>
 
     <div id="admin-section" style="display:none;">
       <div class="sidebar-title">Админ</div>
       <div class="side-item" onclick="openWindow('keys'); setSideActive(this)" id="navKeys">
-        <span>Генератор ключей</span> <span class="count">-</span>
+        <span>Генератор ключей</span>
       </div>
       <div class="side-item" onclick="openWindow('admin_panel'); setSideActive(this)" id="navAdmin">
-        <span>Админка</span> <span class="count" id="count-admin">-</span>
+        <span>Админка</span>
       </div>
     </div>
 
@@ -702,22 +701,19 @@ function connectWs(){
     var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     ws = new WebSocket(proto + '//' + location.host + '/ws/admin');
     
-    ws.binaryType = 'blob'; // ВАЖНО: blob, а не arraybuffer
+    ws.binaryType = 'blob'; 
     
     ws.onopen = function(){ if (status) { status.innerText = 'Online'; status.style.color = 'var(--green)'; } };
     ws.onclose = function(){ if (status) { status.innerText = 'Offline'; status.style.color = 'var(--red)'; } setTimeout(connectWs, 3000); };
     ws.onmessage = function(e){
-      // Если пришла строка (JSON с клиентами) — обрабатываем как текст
       if (typeof e.data === 'string') {
         try { handleMsg(JSON.parse(e.data)); } catch(err){ console.error('JSON error', err); }
         return;
       }
-      // Если пришел Blob (картинки/звук) — конвертируем в ArrayBuffer
       if (e.data instanceof Blob) {
         e.data.arrayBuffer().then(function(ab){ handleBin(ab); });
         return;
       }
-      // На всякий случай
       if (e.data instanceof ArrayBuffer) {
         handleBin(e.data);
       }
@@ -935,7 +931,7 @@ function renderClients(clients){
   if (!tbody || !rightList) return;
   tbody.innerHTML = ''; rightList.innerHTML = '';
   var list = clients;
-  setText('victimCount', list.length); setText('topVictimCount', list.length); setText('leftVictimCount', list.length); setText('statusUsers', list.length + ' объектов');
+  setText('victimCount', list.length); setText('topVictimCount', list.length); setText('statusUsers', list.length + ' объектов');
 
   list.forEach(function(c){
     var tr = document.createElement('tr');
