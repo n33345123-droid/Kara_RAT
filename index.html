@@ -81,6 +81,7 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
     <div class="nav-link" onclick="openWindow('forum')">Форум</div>
     <div class="nav-link" onclick="openWindow('build')">Билдер</div>
     <div class="nav-link" onclick="openWindow('profile')">Профиль</div>
+    <div class="nav-link" onclick="openWindow('subs')">Подписка</div>
     <div class="nav-link" onclick="location.reload()">Обновить</div>
   </div>
   <div class="top-toolbar" style="margin-left:auto; display:flex; align-items:center; gap:12px;">
@@ -109,12 +110,14 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
     <div class="side-item" onclick="openWindow('files'); setSideActive(this)"><span>Файлы</span><span class="count">-</span></div>
     <div class="side-item" onclick="openWindow('keylogger'); setSideActive(this)"><span>Кейлоггер</span><span class="count" id="count-keylogger">0</span></div>
 
-    <div class="sidebar-title">Админ</div>
-    <div class="side-item" onclick="openWindow('keys'); setSideActive(this)" id="navKeys" style="display:none;">
-      <span>Генератор ключей</span> <span class="count">-</span>
-    </div>
-    <div class="side-item" onclick="openWindow('admin_panel'); setSideActive(this)" id="navAdmin" style="display:none;">
-      <span>Админка</span> <span class="count" id="count-admin">-</span>
+    <div id="admin-section" style="display:none;">
+      <div class="sidebar-title">Админ</div>
+      <div class="side-item" onclick="openWindow('keys'); setSideActive(this)" id="navKeys">
+        <span>Генератор ключей</span> <span class="count">-</span>
+      </div>
+      <div class="side-item" onclick="openWindow('admin_panel'); setSideActive(this)" id="navAdmin">
+        <span>Админка</span> <span class="count" id="count-admin">-</span>
+      </div>
     </div>
 
     <div class="sidebar-footer">
@@ -161,7 +164,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- WEBCAM WINDOW -->
 <div class="win" id="win-cam" style="display:none; width: 640px; height: 480px;">
   <div class="titlebar"><span class="t-text" id="camTarget">Веб-камера</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -172,7 +174,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- USERS WINDOW -->
 <div class="win" id="win-users" style="display:none;">
   <div class="titlebar"><span class="t-text">Список юзеров</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -199,7 +200,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   <div class="statusbar" style="height:32px; background:rgba(26,32,44,0.6); border-top:1px solid var(--border); display:flex; align-items:center; padding:0 16px; font-size:11px; color:var(--text-muted); border-radius:0 0 12px 12px;"><span>Готово</span><span id="statusUsers" style="margin-left:auto">0 объектов</span></div>
 </div>
 
-<!-- BUILDER WINDOW -->
 <div class="win" id="win-build" style="display:none;">
   <div class="titlebar"><span class="t-text">Билдер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -226,7 +226,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- LOCKER WINDOW -->
 <div class="win" id="win-locker" style="display:none;">
   <div class="titlebar"><span class="t-text">Винлокер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -247,7 +246,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- EFFECTS WINDOW -->
 <div class="win" id="win-effects" style="display:none;">
   <div class="titlebar"><span class="t-text">Эффекты</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -276,7 +274,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- KEYLOGGER WINDOW -->
 <div class="win" id="win-keylogger" style="display:none;">
   <div class="titlebar"><span class="t-text">Кейлоггер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -294,7 +291,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- COMPUTER WINDOW -->
 <div class="win" id="win-comp" style="display:none;">
   <div class="titlebar"><span class="t-text">Компьютер</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -311,7 +307,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- PROTECT WINDOW -->
 <div class="win" id="win-protect" style="display:none;">
   <div class="titlebar"><span class="t-text">Защита</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -333,7 +328,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- FILES WINDOW -->
 <div class="win" id="win-files" style="display:none;">
   <div class="titlebar"><span class="t-text">Файлы</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -350,7 +344,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- PRANKS WINDOW -->
 <div class="win" id="win-pranks" style="display:none;">
   <div class="titlebar"><span class="t-text">Приколы</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -364,7 +357,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- FORUM WINDOW -->
 <div class="win" id="win-forum" style="display:none;">
   <div class="titlebar"><span class="t-text">Форум</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -378,7 +370,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- PROFILE WINDOW -->
 <div class="win" id="win-profile" style="display:none;">
   <div class="titlebar"><span class="t-text">Профиль</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -394,7 +385,20 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- KEYS WINDOW (ADMIN ONLY) -->
+<div class="win" id="win-subs" style="display:none;">
+  <div class="titlebar"><span class="t-text">Активация ключа</span>
+    <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
+  </div>
+  <div class="win-body" style="overflow-y:auto;">
+    <fieldset>
+      <legend>Активировать подписку</legend>
+      <p class="effect-desc" style="margin-bottom:16px;">Введи ключ, который ты купил у реселлера.</p>
+      <input id="actKey" placeholder="Ключ активации (KARA-XXXXXX)" class="xp-inp" style="width:100%; margin-bottom:12px; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;">
+      <button class="xp-btn xp-primary" style="width:100%;" onclick="activateSub()">Активировать</button>
+    </fieldset>
+  </div>
+</div>
+
 <div class="win" id="win-keys" style="display:none;">
   <div class="titlebar"><span class="t-text">Генератор ключей</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -412,7 +416,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- ADMIN PANEL WINDOW -->
 <div class="win" id="win-admin_panel" style="display:none;">
   <div class="titlebar"><span class="t-text">Админ панель</span>
     <div class="t-btns"><button class="tb" data-min>_</button><button class="tb" data-max>□</button><button class="tb tb-x" data-close>×</button></div>
@@ -425,7 +428,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   </div>
 </div>
 
-<!-- МОДАЛКА ШАРИНГА -->
 <div id="shareModal" class="xp-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:5000; align-items:center; justify-content:center;">
   <div class="xp-dialog" style="background:var(--panel); border:1px solid var(--border); border-radius:12px; min-width:350px; box-shadow:0 20px 60px rgba(0,0,0,0.9);">
     <div class="titlebar" style="border-radius:12px 12px 0 0;"><span class="t-text">Поделиться ПК</span><div class="t-btns"><button class="tb tb-x" onclick="closeShareModal()">×</button></div></div>
@@ -452,7 +454,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
 </div>
 
 <script>
-// --- СНЕГ ---
 const canvas = document.getElementById('snow-canvas');
 const ctx = canvas.getContext('2d');
 let W = window.innerWidth, H = window.innerHeight;
@@ -463,7 +464,6 @@ function drawSnow(){ctx.clearRect(0,0,W,H);ctx.fillStyle="#fff";for(let i=0;i<20
 drawSnow();
 window.addEventListener('resize', () => { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; });
 
-// --- JS ЛОГИКА ---
 function $(id){ return document.getElementById(id); }
 function setText(id, v){ var el = $(id); if (el) el.innerText = v; }
 function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
@@ -580,6 +580,14 @@ window.uploadAndRun = function() {
 
 window.clearKlLog = function(){ var kl = $('klLog'); if (kl) kl.innerText = '> Лог очищен...'; sendCmd('kl_clear'); };
 window.doLogout = function(){ fetch('/logout').catch(function(){}).finally(function(){ location.reload(); }); };
+window.activateSub = function(){
+  var key = ($('actKey') || {}).value; key = key ? key.trim() : '';
+  if (!key) return alert('Введи ключ!');
+  fetch('/activate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({key:key}) })
+  .then(function(r){ return r.json(); })
+  .then(function(d){ if (d.ok) { alert('Успешно!'); location.reload(); } else alert(d.error || 'Ошибка'); })
+  .catch(function(){ alert('Сервер недоступен'); });
+};
 
 function connectWs(){
   var status = $('wsStatus');
@@ -669,8 +677,9 @@ function handleBin(ab){
       src.buffer = buf;
       src.connect(audioCtx.destination);
       var now = audioCtx.currentTime;
+      // Задержка 100мс сглаживает сетевые рывки
       if (!window.__micNextTime || window.__micNextTime < now) {
-        window.__micNextTime = now + 0.02;
+        window.__micNextTime = now + 0.1;
       }
       src.start(window.__micNextTime);
       window.__micNextTime += buf.duration;
@@ -1124,8 +1133,7 @@ window.closeNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.s
     setText('headerUsername', meUsername);
     
     if (meRole === 'admin') {
-      var navKeys = $('navKeys'); if (navKeys) navKeys.style.display = 'flex';
-      var navAdm = $('navAdmin'); if (navAdm) navAdm.style.display = 'flex';
+      var admSec = $('admin-section'); if (admSec) admSec.style.display = 'block';
     }
   }).catch(()=>{});
 })();
