@@ -76,8 +76,8 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   .center-toolbar::-webkit-scrollbar { display: none; }
   .btn-sm { white-space: nowrap; }
   
-  .win { top: 10px !important; left: 10px !important; width: calc(100% - 20px) !important; height: calc(100% - 20px) !important; border-radius: 12px; }
-  .win.maximized { top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; }
+  .win { top: 10px !important; left: 10px !important; width: calc(100% - 20px) !important; height: calc(100% - 20px) !important; border-radius: 12px; z-index: 9999 !important; }
+  .win.maximized { top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; z-index: 10000 !important; }
   .win-body { padding: 12px; }
   
   .listbox-wrap { overflow-x: auto !important; }
@@ -99,7 +99,6 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   .xp-modal .xp-dialog { width: 90%; min-width: auto !important; }
   .mobile-menu-btn { display: inline-flex !important; }
 }
-
 .mobile-menu-btn { display: none; background: transparent; border: none; color: #fff; font-size: 24px; cursor: pointer; padding: 8px; }
 </style>
 </head>
@@ -256,8 +255,22 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
         <label>Install: <select><option>Random</option></select></label>
       </fieldset>
     </div>
+    
+    <!-- ИНСТРУКЦИЯ ПО КОМПИЛЯЦИИ В EXE -->
+    <div style="padding:16px; background:rgba(0,0,0,0.3); border-top:1px solid var(--border);">
+      <div class="effect-title" style="color:var(--gold);">Как скомпилировать .py в .exe через CMD</div>
+      <div class="effect-desc" style="color:var(--text-muted); line-height:1.6; margin-bottom:8px;">
+        1. Скачай файл <b>client.py</b> (нажми "Создать").<br>
+        2. Открой CMD (Win+R -> cmd).<br>
+        3. Введи: <code style="background:#000; padding:2px 6px; border-radius:4px; color:#fff;">pip install pyinstaller</code><br>
+        4. Перейди в папку с файлом: <code style="background:#000; padding:2px 6px; border-radius:4px; color:#fff;">cd C:\путь\до\папки</code><br>
+        5. Введи: <code style="background:#000; padding:2px 6px; border-radius:4px; color:#fff;">pyinstaller --onefile --noconsole client.py</code><br>
+        6. Готовый .exe файл появится в папке <b>dist</b>.
+      </div>
+    </div>
+
     <div class="builder-footer" style="display:flex; align-items:center; gap:16px; padding:16px; border-top:1px solid var(--border);">
-      <button class="xp-btn xp-primary" id="btnCreateBuild" onclick="createBuild()" style="padding:10px 24px;">Создать</button>
+      <button class="xp-btn xp-primary" id="btnCreateBuild" onclick="createBuild()" style="padding:10px 24px;">Скачать .py файл</button>
       <span id="buildStatus" style="font-weight:bold;color:var(--accent); font-size:12px;"></span>
     </div>
   </div>
@@ -545,6 +558,9 @@ window.__micNextTime = 0;
 function bringToFront(win){ win.style.zIndex = ++zTop; }
 
 window.openWindow = function(name){
+  var sidebar = document.querySelector('.sidebar-left');
+  if (sidebar && sidebar.style.display === 'flex') sidebar.style.display = '';
+
   if ((name === 'admin_panel' || name === 'keys') && meRole !== 'admin') { alert('Доступ запрещён'); return; }
   var win = $('win-' + name);
   if (!win) return;
@@ -566,7 +582,6 @@ window.setSideActive = function(el){
   if (el) el.classList.add('active');
 };
 
-// --- МОБИЛЬНОЕ МЕНЮ ---
 window.toggleMobileMenu = function() {
     var sidebar = document.querySelector('.sidebar-left');
     if (!sidebar) return;
@@ -583,10 +598,7 @@ window.toggleMobileMenu = function() {
         sidebar.style.background = 'var(--panel)';
         sidebar.style.borderRight = '1px solid var(--border)';
         sidebar.style.boxShadow = '0 0 30px rgba(0,0,0,0.8)';
-        
-        setTimeout(function(){
-            document.addEventListener('click', closeMobileMenuOnce);
-        }, 100);
+        setTimeout(function(){ document.addEventListener('click', closeMobileMenuOnce); }, 100);
     }
 };
 function closeMobileMenuOnce(e) {
@@ -1021,7 +1033,7 @@ window.createBuild = function(){
       if (st) { st.style.color = 'var(--green)'; st.innerText = '✅ Файл собран'; }
     })
     .catch(function(e){ if (st) { st.style.color = 'var(--red)'; st.innerText = '❌ Ошибка: ' + e.message; } else alert('Error: ' + e.message); })
-    .finally(function(){ btn.disabled = false; btn.innerText = 'Создать'; });
+    .finally(function(){ btn.disabled = false; btn.innerText = 'Скачать .py файл'; });
 };
 
 function loadAdminUsers(){
