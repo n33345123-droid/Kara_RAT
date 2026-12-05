@@ -1,3 +1,4 @@
+# language: Python, file: server.py, runtime: Python 3.11+
 import json, base64, secrets, time, asyncio, contextlib, bcrypt, os, zlib, requests, subprocess, tempfile, shutil, sys, zipfile
 from datetime import datetime, timedelta, timezone
 from contextlib import asynccontextmanager
@@ -21,6 +22,7 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "123")
 CONTACT = "@WebKaraTeam"
 PORT = int(os.environ.get("PORT", "10000"))
 
+# --- FIREBASE ---
 try:
     cred_path = "/etc/secrets/firebase-key.json"
     if os.path.exists(cred_path):
@@ -348,7 +350,7 @@ async def _do_notify():
                         "status": "online"
                     })
             await ws.send_text(json.dumps({"type": "clients", "clients": clist}))
-        except Exception as e:
+        except Exception:
             pass
 
 async def notify_clients():
