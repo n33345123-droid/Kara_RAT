@@ -53,7 +53,7 @@ def _parse_iso(s):
 
 class LoginData(BaseModel): username: str; password: str
 class RegisterData(BaseModel): username: str; password: str
-class ActivateData(BaseModel): key: str; password: str
+class ActivateData(BaseModel): key: str; password: str = ""
 class AdminActionData(BaseModel): username: str; action: str; amount: int = 0
 
 async def _to_thread(fn, *args, **kwargs): return await asyncio.to_thread(fn, *args, **kwargs)
@@ -124,7 +124,9 @@ async def activate(request: Request, data: ActivateData):
     docs = list(_w(db.collection("users"), "username", "==", session["username"]).limit(1).stream())
     if not docs: return JSONResponse({"error": "User not found"}, status_code=404)
     u = docs[0]
-    if not _check_password(data.password, u.to_dict().get("password", "")): return JSONResponse({"error": "Wrong password"}, status_code=401)
+    
+    # Убрана проверка пароля. Теперь активация по одному ключу.
+    
     keys = list(_w(db.collection("keys"), "key", "==", data.key).limit(1).stream())
     if not keys: return JSONResponse({"error": "Invalid key"}, status_code=400)
     k_doc = keys[0]; k_d = k_doc.to_dict()
