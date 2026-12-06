@@ -756,7 +756,6 @@ function handleBin(ab){
     
     if (!screenCtx) {
         screenCtx = screenCanvas.getContext('2d');
-        // Добавляем слушатели мыши на холст
         screenCanvas.addEventListener('mousemove', function(e) {
             if (!currentClient) return;
             var rect = screenCanvas.getBoundingClientRect();
@@ -844,7 +843,6 @@ function handleBin(ab){
 function drawCursor() {
     if (!screenCtx) return;
     screenCtx.beginPath();
-    // Рисуем стрелочку
     screenCtx.moveTo(cursorX, cursorY);
     screenCtx.lineTo(cursorX, cursorY + 18);
     screenCtx.lineTo(cursorX + 5, cursorY + 13);
@@ -932,7 +930,8 @@ window.toggleCam = function(btn) {
 
 window.startStream = function(){
   if (!currentClient) return;
-  wsSend({ action:'command', client_id:currentClient, cmd:'stream 30 85 1920' });
+  // 1280px, jpeg 65, 35 fps — баланс качество/задержка
+  wsSend({ action:'command', client_id:currentClient, cmd:'stream 35 65 1280' });
 };
 window.stopStream = function(){
   if (!currentClient) return;
@@ -989,7 +988,7 @@ window.toggleVoice = async function(btn) {
         }
         const buffer = new Uint8Array(pcm16.buffer);
         const payload = new Uint8Array(6 + buffer.length);
-        payload.set([86, 79, 73, 67, 69, 58]); // "VOICE:"
+        payload.set([86, 79, 73, 67, 69, 58]);
         payload.set(buffer, 6);
         ws.send(payload);
       };
@@ -1333,12 +1332,6 @@ window.openNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.st
 window.closeNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.style.display = 'none'; };
 
 (function init(){
-  connectWs();
-  var savedAccent = localStorage.getItem('kara_accent');
-  if (savedAccent) {
-    var el = $('settingAccent'); if (el) el.value = savedAccent;
-    document.documentElement.style.setProperty('--accent', savedAccent);
-  }
   fetch('/me').then(r=>r.json()).then(me => {
     meUsername = me.username || 'local';
     meRole = me.role || 'user';
@@ -1346,11 +1339,36 @@ window.closeNewThreadModal = function(){ var m = $('newThreadModal'); if (m) m.s
     setText('pRole', meRole);
     setText('pSub', me.expires_at ? new Date(me.expires_at).toLocaleDateString() : 'Lifetime');
     setText('headerUsername', meUsername);
-    
+
+    // [FIX] — блокировка UI без подписки / при бане
+    if (me.no_subscription || me.banned) {
+      document.body.innerHTML = '';
+      var msg = me.banned ? 'Аккаунт заблокирован.' : 'Подписка истекла или отсутствует.';
+      var box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a0e17;color:#e2e8f0;font-family:sans-serif;gap:16px;z-index:99999;';
+      box.innerHTML = '<div style="font-size:24px;color:#d04a4a;font-weight:700;">' + msg + '</div>' +
+                      (me.banned ? '' : '<div style="color:#94a3b8;">Активируй ключ, чтобы получить доступ.</div><input id="__actkey" placeholder="KARA-XXXXXX" style="padding:10px;width:300px;background:#000;border:1px solid #4a9eff;color:#fff;border-radius:6px;"/><button id="__actbtn" style="padding:10px 24px;background:#4a9eff;color:#000;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Активировать</button>');
+      document.body.appendChild(box);
+      var btn = document.getElementById('__actbtn');
+      if (btn) btn.onclick = function(){
+        var k = document.getElementById('__actkey').value.trim();
+        fetch('/activate', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k})})
+          .then(r=>r.json()).then(d=>{ if(d.ok) location.reload(); else alert(d.error||'Ошибка'); });
+      };
+      return;
+    }
+
     if (meRole === 'admin') {
       var admSec = $('admin-section'); if (admSec) admSec.style.display = 'block';
     }
-  }).catch(()=>{});
+    connectWs();
+  }).catch(()=>{ connectWs(); });
+
+  var savedAccent = localStorage.getItem('kara_accent');
+  if (savedAccent) {
+    var el = $('settingAccent'); if (el) el.value = savedAccent;
+    document.documentElement.style.setProperty('--accent', savedAccent);
+  }
 })();
 </script>
 </body>
