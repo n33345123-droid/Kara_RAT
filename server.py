@@ -15,7 +15,7 @@ clients = {}
 admin_connections = {}
 active_users = set()
 
-# [FIX] — разделённые очереди: video (drop при full) и audio (не дропать)
+# [FIX] — разделённые очереди: video (drop при full) и audio (не дропать до 200)
 _admin_video_queues = {}
 _admin_audio_queues = {}
 _admin_bin_tasks = {}
