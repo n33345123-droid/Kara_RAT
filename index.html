@@ -173,8 +173,12 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
         <div>НЕТ СИГНАЛА</div>
         <div style="font-size:11px; margin-top:8px;">ПК не выбран</div>
       </div>
+      
+      <!-- Тут мы будем рисовать картинку и курсор поверх нее -->
       <canvas id="screenCanvas" style="display:none; max-width:100%; max-height:100%; object-fit:contain;"></canvas>
-      <img id="screenImg" style="display:none; max-width:100%; max-height:100%; object-fit:contain;" alt="">
+      
+      <!-- Скрытый инпут для клавиатуры -->
+      <input type="text" id="hiddenKeyboardInput" style="position:absolute; top:0; left:0; width:1px; height:1px; opacity:0; pointer-events:none;" autocomplete="off">
     </div>
   </div>
 
@@ -558,6 +562,12 @@ var selectedProcPid = null;
 var lastFrameTime = 0, frameCount = 0, currentFps = 0;
 window.__micNextTime = 0;
 
+// КУРСОР
+var cursorX = 0, cursorY = 0;
+var screenCanvas = null;
+var screenCtx = null;
+var lastBmp = null;
+
 function bringToFront(win){ win.style.zIndex = ++zTop; }
 
 window.openWindow = function(name){
@@ -741,40 +751,53 @@ function handleBin(ab){
   if (head.indexOf('SCREEN:') === 0) {
     var blob = new Blob([ab.slice(7)], {type:'image/jpeg'});
     
-    var canvasEl = $('screenCanvas');
-    var img = $('screenImg');
+    screenCanvas = $('screenCanvas');
+    if (!screenCanvas) return;
+    
+    if (!screenCtx) {
+        screenCtx = screenCanvas.getContext('2d');
+        // Добавляем слушатели мыши на холст
+        screenCanvas.addEventListener('mousemove', function(e) {
+            if (!currentClient) return;
+            var rect = screenCanvas.getBoundingClientRect();
+            cursorX = Math.round((e.clientX - rect.left) / rect.width * screenCanvas.width);
+            cursorY = Math.round((e.clientY - rect.top) / rect.height * screenCanvas.height);
+            if (lastBmp) {
+                screenCtx.drawImage(lastBmp, 0, 0);
+                drawCursor();
+            }
+        });
+        screenCanvas.addEventListener('mousedown', function(e) {
+            if (!currentClient) return;
+            e.preventDefault();
+            $('hiddenKeyboardInput').focus();
+            var rect = screenCanvas.getBoundingClientRect();
+            var x = Math.round((e.clientX - rect.left) / rect.width * screenCanvas.width);
+            var y = Math.round((e.clientY - rect.top) / rect.height * screenCanvas.height);
+            var btn = e.button === 2 ? 'right' : 'left';
+            wsSend({ action: 'mouse', client_id: currentClient, mouse: { action: 'click', x: x, y: y, button: btn } });
+        });
+        screenCanvas.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+        screenCanvas.addEventListener('wheel', function(e) {
+            if (!currentClient) return;
+            e.preventDefault();
+            var scroll = e.deltaY > 0 ? -1 : 1;
+            wsSend({ action: 'mouse', client_id: currentClient, mouse: { action: 'scroll', button: scroll } });
+        }, { passive: false });
+    }
 
     if (window.createImageBitmap) {
       createImageBitmap(blob).then(function(bmp){
-        if (canvasEl) {
-          if (canvasEl.width !== bmp.width) { canvasEl.width = bmp.width; canvasEl.height = bmp.height; }
-          var cctx = canvasEl.getContext('2d');
-          cctx.drawImage(bmp, 0, 0);
-          
-          // РИСУЕМ КУРСОР
-          cctx.beginPath();
-          cctx.arc(cctx.canvas.width / 2, cctx.canvas.height / 2, 10, 0, 2 * Math.PI);
-          cctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
-          cctx.fill();
-          cctx.strokeStyle = '#fff';
-          cctx.lineWidth = 2;
-          cctx.stroke();
-
-          canvasEl.style.display = 'block';
-          if (img) img.style.display = 'none';
-          var ns = $('noSignal'); if (ns) ns.style.display = 'none';
-        }
-        bmp.close();
+        lastBmp = bmp;
+        if (screenCanvas.width !== bmp.width) { screenCanvas.width = bmp.width; screenCanvas.height = bmp.height; }
+        screenCtx.drawImage(bmp, 0, 0);
+        drawCursor();
+        
+        screenCanvas.style.display = 'block';
+        var ns = $('noSignal'); if (ns) ns.style.display = 'none';
       }).catch(function(){});
-    } else {
-      if (img) {
-        if (img.src && img.src.indexOf('blob:') === 0) URL.revokeObjectURL(img.src);
-        img.src = URL.createObjectURL(blob);
-        img.style.display = 'block';
-        if (canvasEl) canvasEl.style.display = 'none';
-      }
-      var ns = $('noSignal'); if (ns) ns.style.display = 'none';
     }
+    
     frameCount++; updateFpsDisplay();
     return;
   }
@@ -816,6 +839,25 @@ function handleBin(ab){
       window.__micNextTime += buf.duration;
     } catch(e){ console.error('MIC error', e); }
   }
+}
+
+function drawCursor() {
+    if (!screenCtx) return;
+    screenCtx.beginPath();
+    // Рисуем стрелочку
+    screenCtx.moveTo(cursorX, cursorY);
+    screenCtx.lineTo(cursorX, cursorY + 18);
+    screenCtx.lineTo(cursorX + 5, cursorY + 13);
+    screenCtx.lineTo(cursorX + 12, cursorY + 20);
+    screenCtx.lineTo(cursorX + 15, cursorY + 17);
+    screenCtx.lineTo(cursorX + 8, cursorY + 10);
+    screenCtx.lineTo(cursorX + 13, cursorY + 10);
+    screenCtx.closePath();
+    screenCtx.fillStyle = '#fff';
+    screenCtx.fill();
+    screenCtx.strokeStyle = '#000';
+    screenCtx.lineWidth = 1;
+    screenCtx.stroke();
 }
 
 function handleMsg(msg){
@@ -1046,8 +1088,6 @@ window.selectClient = function(id, name){
   setText('targetName', name || id);
   setText('comp_target', name || id);
   
-  var img = $('screenImg');
-  if (img) { img.src = ''; img.style.display = 'none'; }
   var canvasEl = $('screenCanvas');
   if (canvasEl) {
     var cctx = canvasEl.getContext('2d');
