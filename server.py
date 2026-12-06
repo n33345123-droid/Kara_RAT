@@ -436,6 +436,15 @@ async def websocket_admin(websocket: WebSocket):
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"type": "message", "text": text}))
                     except: pass
+            # Обработка голоса от админа (пересылаем клиенту)
+            elif msg.get("action") == "voice" and "bytes" in data and data["bytes"]:
+                cid = msg.get("client_id")
+                target = clients.get(cid)
+                if target:
+                    try:
+                        if target["ws"].client_state == WebSocketState.CONNECTED:
+                            await target["ws"].send_bytes(data["bytes"])
+                    except: pass
     except: pass
     finally:
         active_users.discard(username); admin_connections.pop(websocket, None)
