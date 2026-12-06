@@ -364,16 +364,21 @@ async def upload_file(request: Request, file: UploadFile = File(...)):
     if not ok: return JSONResponse({"error": "No access", "reason": reason}, status_code=403)
 
     token = secrets.token_urlsafe(16)
-    suffix = os.path.splitext(file.filename)[1] or ".bin"
+    original_name = os.path.basename(file.filename or "file.bin") or "file.bin"
+    suffix = os.path.splitext(original_name)[1] or ".bin"
     fd, path = tempfile.mkstemp(prefix="kara_", suffix=suffix)
     os.close(fd)
     data = await file.read()
     with open(path, "wb") as f:
         f.write(data)
-    _upload_tmp[token] = (path, file.filename, time.time() + 600)
+    _upload_tmp[token] = (path, original_name, time.time() + 600)
 
     base = os.environ.get("PUBLIC_BASE", "").strip().rstrip("/")
-    return {"ok": True, "token": token, "url": f"{base}/dl/{token}", "filename": file.filename}
+    if not base:
+        base = str(request.base_url).rstrip("/")
+        if base.startswith("http://") and request.headers.get("x-forwarded-proto") == "https":
+            base = base.replace("http://", "https://", 1)
+    return {"ok": True, "token": token, "url": f"{base}/dl/{token}", "filename": original_name}
 
 @app.get("/dl/{token}")
 async def download_file(token: str):
