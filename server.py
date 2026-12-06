@@ -15,7 +15,9 @@ clients = {}
 admin_connections = {}
 active_users = set()
 
-_admin_bin_queues = {}
+# [FIX] — разделённые очереди: video (drop при full) и audio (не дропать)
+_admin_video_queues = {}
+_admin_audio_queues = {}
 _admin_bin_tasks = {}
 
 TG_TOKEN = os.environ.get("TG_TOKEN", "9211105648:AAHsapmE7rjvx14YT7xv7BzmW9x13iOUiqQ")
@@ -412,27 +414,45 @@ async def _broadcast_admin(payload: str, owner: str, shared_with: list = None):
             try: await ws.send_text(payload)
             except: pass
 
+# [FIX] — две очереди: video (drop oldest) и audio (не дропать до 200)
 def _ensure_admin_queue(ws):
-    if ws not in _admin_bin_queues:
-        # 3 кадра буфер вместо 30. При 35 FPS = ~80 мс задержки.
-        _admin_bin_queues[ws] = asyncio.Queue(maxsize=3)
+    if ws not in _admin_video_queues:
+        _admin_video_queues[ws] = asyncio.Queue(maxsize=2)     # ~60 мс буфер при 35fps
+        _admin_audio_queues[ws] = asyncio.Queue(maxsize=200)   # ~4.6 сек аудио
         _admin_bin_tasks[ws] = asyncio.create_task(_admin_bin_sender(ws))
 
 async def _admin_bin_sender(ws):
-    q = _admin_bin_queues[ws]
+    vq = _admin_video_queues[ws]
+    aq = _admin_audio_queues[ws]
+    vtask = asyncio.ensure_future(vq.get())
+    atask = asyncio.ensure_future(aq.get())
     try:
-        while True:
-            data = await q.get()
-            if ws.client_state != WebSocketState.CONNECTED: break
-            try: await ws.send_bytes(data)
-            except Exception: break
-    except asyncio.CancelledError: pass
+        while ws.client_state == WebSocketState.CONNECTED:
+            done, _ = await asyncio.wait([vtask, atask], return_when=asyncio.FIRST_COMPLETED)
+            # audio приоритетнее
+            to_send = []
+            for t in done:
+                try: to_send.append((0 if t is atask else 1, t.result()))
+                except: pass
+            to_send.sort()
+            for _, data in to_send:
+                try: await ws.send_bytes(data)
+                except: return
+            if vtask in done: vtask = asyncio.ensure_future(vq.get())
+            if atask in done: atask = asyncio.ensure_future(aq.get())
+    except asyncio.CancelledError:
+        pass
     finally:
-        _admin_bin_queues.pop(ws, None)
+        for t in (vtask, atask):
+            if t and not t.done(): t.cancel()
+        _admin_video_queues.pop(ws, None)
+        _admin_audio_queues.pop(ws, None)
         _admin_bin_tasks.pop(ws, None)
 
 def _push_admin_bin(ws, data):
-    q = _admin_bin_queues.get(ws)
+    # [FIX] — MIC идёт в audio-очередь (не дропается), остальное в video
+    is_audio = data.startswith(b"MIC:") or data.startswith(b"VOICE:")
+    q = _admin_audio_queues.get(ws) if is_audio else _admin_video_queues.get(ws)
     if not q: return
     if q.full():
         try: q.get_nowait()
@@ -443,7 +463,8 @@ def _push_admin_bin(ws, data):
 def _cleanup_admin(ws):
     t = _admin_bin_tasks.pop(ws, None)
     if t: t.cancel()
-    _admin_bin_queues.pop(ws, None)
+    _admin_video_queues.pop(ws, None)
+    _admin_audio_queues.pop(ws, None)
 
 @app.websocket("/ws/admin")
 async def websocket_admin(websocket: WebSocket):
@@ -477,7 +498,6 @@ async def websocket_admin(websocket: WebSocket):
             try: msg = json.loads(data["text"])
             except: continue
 
-            # [FIX] — отвечаем на пинг, чтобы Render не убивал idle WS
             if msg.get("action") == "ping":
                 try: await websocket.send_text(json.dumps({"type": "pong"}))
                 except: pass
