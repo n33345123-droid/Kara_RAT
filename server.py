@@ -416,9 +416,25 @@ async def websocket_admin(websocket: WebSocket):
         while True:
             data = await websocket.receive()
             if data.get("type") == "websocket.disconnect": break
+            
+            # Обработка бинарных данных (ГОЛОС от админа)
+            if "bytes" in data and data["bytes"]:
+                bin_data = data["bytes"]
+                # Тут мы не знаем client_id напрямую, так как бинарные данные не содержат JSON.
+                # Но мы можем отправлять их всем клиентам, которые принадлежат этому админу.
+                # Для простоты отправляем всем клиентам этого админа.
+                for cid, c in clients.items():
+                    if c.get("owner") == username or username in c.get("shared_with", []):
+                        try:
+                            if c["ws"].client_state == WebSocketState.CONNECTED:
+                                await c["ws"].send_bytes(bin_data)
+                        except: pass
+                continue
+
             if not data.get("text"): continue
             try: msg = json.loads(data["text"])
             except: continue
+            
             if msg.get("action") == "command":
                 cid, cmd = msg.get("client_id"), msg.get("cmd")
                 target = clients.get(cid)
@@ -434,14 +450,6 @@ async def websocket_admin(websocket: WebSocket):
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"type": "message", "text": text}))
-                    except: pass
-            elif msg.get("action") == "voice" and "bytes" in data and data["bytes"]:
-                cid = msg.get("client_id")
-                target = clients.get(cid)
-                if target:
-                    try:
-                        if target["ws"].client_state == WebSocketState.CONNECTED:
-                            await target["ws"].send_bytes(data["bytes"])
                     except: pass
             elif msg.get("action") == "mouse":
                 cid = msg.get("client_id")
@@ -527,6 +535,7 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
                 bin_data = data["bytes"]
                 if len(bin_data) > MAX_BIN:
                     continue
+                # Отправляем бинарные данные (экран, звук) админу
                 for ws_admin, sess in list(admin_connections.items()):
                     if sess.get("username") == info.get("owner") or sess.get("username") in info.get("shared_with", []):
                         _push_admin_bin(ws_admin, bin_data)
@@ -560,7 +569,7 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
                 }), info.get("owner"), info.get("shared_with", []))
 
             elif mtype == "ping":
-                pass
+                pass # Игнорируем пинги от клиента
 
     except Exception as e:
         print(f"[WS CLIENT] Error in loop: {e}", flush=True)
