@@ -66,34 +66,27 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
 .garland{position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#ff0000,#ffa500,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000);background-size:200% 100%;animation:colorFlow 3s linear infinite;box-shadow:0 0 10px rgba(255,255,255,0.5);z-index:999;}
 @keyframes colorFlow{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}
 
-/* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
 @media (max-width: 1024px) {
   .sidebar-left, .sidebar-right { display: none; }
   .main-container { padding: 8px; gap: 8px; }
   .center-toolbar { flex-wrap: nowrap; overflow-x: auto; padding: 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .center-toolbar::-webkit-scrollbar { display: none; }
   .btn-sm { white-space: nowrap; }
-  
   .win { top: 10px !important; left: 10px !important; width: calc(100% - 20px) !important; height: calc(100% - 20px) !important; border-radius: 12px; z-index: 9999 !important; }
   .win.maximized { top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; z-index: 10000 !important; }
   .win-body { padding: 12px; }
-  
   .listbox-wrap { overflow-x: auto !important; }
   .xp-table { min-width: 500px; }
-  
   .topbar { padding: 0 10px; gap: 10px; overflow-x: auto; scrollbar-width: none; }
   .topbar::-webkit-scrollbar { display: none; }
   .nav-links { overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
   .nav-link { padding: 6px 8px; font-size: 11px; }
-  
   .tb { width: 32px; height: 32px; font-size: 20px; }
   .titlebar { height: 48px; }
   .t-text { font-size: 13px; }
-  
   input, select, textarea { font-size: 16px !important; padding: 12px !important; }
   .xp-btn { padding: 12px 20px; font-size: 14px; }
   fieldset label { font-size: 14px; }
-  
   .xp-modal .xp-dialog { width: 90%; min-width: auto !important; }
   .mobile-menu-btn { display: inline-flex !important; }
 }
@@ -295,14 +288,20 @@ fieldset label input,fieldset label select{flex:1;min-width:120px;padding:8px 12
   <div class="win-body" style="overflow-y:auto;">
     <fieldset>
       <legend>Настройки винлокера</legend>
-      <p class="effect-desc">Блокирует экран жертвы с анимацией, BSOD и вводом пароля. Пароль вводится ниже — он же будет требован у жертвы.</p>
-      
-      <label style="margin-top:12px;">Пароль для разблокировки</label>
+      <p class="effect-desc">Блокирует экран жертвы с анимацией, BSOD и вводом пароля.</p>
+
+      <label style="margin-top:12px;">Текст для жертвы (не используется)</label>
+      <textarea id="lock_text" style="width:100%; height:90px; background:rgba(0,0,0,0.5); color:#fff; border:1px solid var(--border); padding:12px; font-family:var(--font-mono); resize:vertical; border-radius:6px; outline:none; margin-bottom:12px;">[ СИСТЕМА ЗАБЛОКИРОВАНА ]</textarea>
+
+      <label>Пароль для разблокировки</label>
       <input type="text" id="lock_pass" class="xp-inp" value="123" style="margin-bottom:12px; padding:10px; width:100%; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;">
+
+      <label>Telegram (не используется)</label>
+      <input type="text" id="lock_tg" class="xp-inp" value="@KARA_Lock" style="margin-bottom:12px; padding:10px; width:100%; background:rgba(0,0,0,0.5); border:1px solid var(--border); border-radius:6px; color:#fff;">
 
       <div style="display:flex;gap:12px;">
         <button class="xp-btn danger" onclick="sendLocker()">Заблокировать</button>
-        <button class="xp-btn" onclick="sendCmd('unlock_pc')">Kill клиент</button>
+        <button class="xp-btn" onclick="sendCmd('unlock_pc')">Разблокировать</button>
       </div>
     </fieldset>
   </div>
