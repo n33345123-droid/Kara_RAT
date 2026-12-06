@@ -65,9 +65,17 @@ if not cfg:
     sys.exit(1)
 
 SERVER_WS = cfg.get("server", "").strip().rstrip("/")
-CLIENT_TOKEN = cfg.get("token", "")
-LICENSE_ID = cfg.get("license_id", "")
-OWNER = cfg.get("owner", "")
+CLIENT_TOKEN = cfg.get("token", "").strip()
+LICENSE_ID = cfg.get("license_id", "").strip()
+OWNER = cfg.get("owner", "").strip()  # оставлен для логов, в URL не уходит
+
+# [FIX] — валидация конфига. Без этого клиент стучится вслепую и создаёт мусор в БД.
+if not SERVER_WS:
+    print("[FATAL] server is empty in config", flush=True); time.sleep(5); sys.exit(1)
+if not CLIENT_TOKEN or len(CLIENT_TOKEN) < 8:
+    print("[FATAL] token missing or too short in config", flush=True); time.sleep(5); sys.exit(1)
+if not LICENSE_ID:
+    print("[FATAL] license_id is empty in config", flush=True); time.sleep(5); sys.exit(1)
 
 try:
     mac = str(uuid.getnode())[-6:]
@@ -80,6 +88,7 @@ CLIENT_ID = f"{LICENSE_ID}__{HWID}"
 
 print(f"[BOOT] Server: {SERVER_WS}", flush=True)
 print(f"[BOOT] ID: {CLIENT_ID}", flush=True)
+print(f"[BOOT] Owner (log only): {OWNER or '<from DB>'}", flush=True)
 
 ws_conn = None
 ws_loop = None
@@ -851,7 +860,8 @@ def handle_keyboard_command(cmd_data):
 async def connect():
     global ws_conn, ws_loop
     ws_loop = asyncio.get_running_loop()
-    url = f"{SERVER_WS}/{CLIENT_ID}?token={CLIENT_TOKEN}&owner={OWNER}"
+    # [FIX] — owner больше не уходит в query. Сервер берёт владельца из БД по license_id.
+    url = f"{SERVER_WS}/{CLIENT_ID}?token={CLIENT_TOKEN}"
     ssl_ctx = ssl._create_unverified_context() if url.startswith("wss") else None
     
     while True:
