@@ -560,6 +560,7 @@ var voiceProcessor = null;
 var zTop = 10;
 var selectedProcPid = null;
 var lastFrameTime = 0, frameCount = 0, currentFps = 0;
+var pingTimer = null;
 window.__micNextTime = 0;
 
 // КУРСОР
@@ -717,8 +718,21 @@ function connectWs(){
     
     ws.binaryType = 'blob'; 
     
-    ws.onopen = function(){ if (status) { status.innerText = 'Online'; status.style.color = 'var(--green)'; } };
-    ws.onclose = function(){ if (status) { status.innerText = 'Offline'; status.style.color = 'var(--red)'; } setTimeout(connectWs, 3000); };
+    ws.onopen = function(){
+      if (status) { status.innerText = 'Online'; status.style.color = 'var(--green)'; }
+      // [FIX] — пинг каждые 25 сек, чтобы Render не убивал idle WS
+      if (pingTimer) clearInterval(pingTimer);
+      pingTimer = setInterval(function(){
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          try { ws.send(JSON.stringify({action:'ping'})); } catch(e){}
+        }
+      }, 25000);
+    };
+    ws.onclose = function(){
+      if (status) { status.innerText = 'Offline'; status.style.color = 'var(--red)'; }
+      if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+      setTimeout(connectWs, 3000);
+    };
     ws.onmessage = function(e){
       if (typeof e.data === 'string') {
         try { handleMsg(JSON.parse(e.data)); } catch(err){ console.error('JSON error', err); }
