@@ -85,8 +85,6 @@ def _validate_session_sync(token: str):
 
 async def validate_session(token: str): return await _to_thread(_validate_session_sync, token)
 
-# [FIX] — единая проверка статуса юзера: бан + подписка.
-# Возвращает (ok: bool, reason: str, role: str).
 def _user_status_sync(username: str):
     docs = list(_w(db.collection("users"), "username", "==", username).limit(1).stream())
     if not docs:
@@ -384,7 +382,6 @@ async def _do_notify():
     for ws, sess in list(admin_connections.items()):
         try:
             username = sess.get("username")
-            # [FIX] — если у админа нет подписки (и он не админ) — не шлём ему вообще ничего
             ok, reason, role = await _user_status(username)
             if not ok:
                 continue
@@ -398,7 +395,6 @@ async def _do_notify():
                     "owner": c.get("owner", "Unknown"),
                     "status": "online"
                 })
-            # [DEBUG] лог — смотри, кому сколько ушло
             print(f"[NOTIFY] -> {username} (role={role}) count={len(clist)}", flush=True)
             await ws.send_text(json.dumps({"type": "clients", "clients": clist}))
         except Exception:
@@ -418,7 +414,8 @@ async def _broadcast_admin(payload: str, owner: str, shared_with: list = None):
 
 def _ensure_admin_queue(ws):
     if ws not in _admin_bin_queues:
-        _admin_bin_queues[ws] = asyncio.Queue(maxsize=30)
+        # [FIX] — 3 кадра буфер вместо 30. При 35 FPS = ~80 мс задержки.
+        _admin_bin_queues[ws] = asyncio.Queue(maxsize=3)
         _admin_bin_tasks[ws] = asyncio.create_task(_admin_bin_sender(ws))
 
 async def _admin_bin_sender(ws):
