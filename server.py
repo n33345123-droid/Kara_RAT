@@ -104,6 +104,12 @@ def _cookie_kwargs(request: Request):
     secure = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
     return dict(max_age=604800, httponly=True, samesite="lax", secure=secure)
 
+# [FIX 2] — единый хелпер проверки владения
+def _owns(username: str, client: dict) -> bool:
+    if not username or not client: return False
+    if client.get("owner") == username: return True
+    return username in (client.get("shared_with") or [])
+
 @app.get("/")
 async def get_root(request: Request):
     session = await validate_session(request.cookies.get("session_token"))
@@ -240,21 +246,36 @@ async def share_client(request: Request, data: ShareData):
         return True, "Success"
         
     ok, msg = await _to_thread(_do)
-    if ok: return {"ok": True}
+    if ok:
+        # [FIX 3] — обновляем shared_with у подключённого клиента в памяти + рассылаем
+        for cid, c in clients.items():
+            if cid.lower().split('__')[0] == data.client_id.split('__')[0]:
+                shared = c.get("shared_with") or []
+                if data.target_username not in shared:
+                    shared.append(data.target_username)
+                c["shared_with"] = shared
+        await notify_clients()
+        return {"ok": True}
     return JSONResponse({"error": msg}, status_code=400)
 
 @app.post("/upload_chunk")
 async def upload_chunk(request: Request, client_id: str = Form(...), file_id: str = Form(...), chunk_index: int = Form(...), total_chunks: int = Form(...), filename: str = Form(...), path: str = Form("%TEMP%"), chunk: UploadFile = File(...)):
     session = await validate_session(request.cookies.get("session_token"))
-    if not session or client_id not in clients: return {"error": "client offline"}
+    if not session: return JSONResponse({"error": "Not auth"}, status_code=401)
+    c = clients.get(client_id)
+    if not c:
+        return JSONResponse({"error": "client offline"}, status_code=404)
+    # [FIX 5] — проверка владения
+    if not _owns(session["username"], c):
+        return JSONResponse({"error": "access denied"}, status_code=403)
     chunk_data = await chunk.read()
     if len(chunk_data) > 5 * 1024 * 1024:
         return {"error": "chunk too large (max 5MB)"}
     header = {"file": {"file_id": file_id, "filename": filename, "chunk_index": chunk_index, "total_chunks": total_chunks, "path": path, "size": len(chunk_data)}}
     try:
-        if clients[client_id]["ws"].client_state != WebSocketState.CONNECTED: return {"error": "client ws disconnected"}
-        await clients[client_id]["ws"].send_text(json.dumps(header))
-        await clients[client_id]["ws"].send_bytes(chunk_data)
+        if c["ws"].client_state != WebSocketState.CONNECTED: return {"error": "client ws disconnected"}
+        await c["ws"].send_text(json.dumps(header))
+        await c["ws"].send_bytes(chunk_data)
         return {"status": "ok"}
     except Exception as e: return {"error": str(e)}
 
@@ -330,13 +351,17 @@ async def _notify_worker():
             _notify_pending = False
         await _do_notify()
 
+# [FIX 1] — главный фикс: фильтрация по owner + shared_with
 async def _do_notify():
     if not admin_connections: return
     snapshot = list(clients.items())
     for ws, sess in list(admin_connections.items()):
         try:
+            username = sess.get("username")
             clist = []
             for cid, c in snapshot:
+                if not _owns(username, c):
+                    continue
                 clist.append({
                     "id": cid,
                     "name": c.get("name", cid),
@@ -417,14 +442,11 @@ async def websocket_admin(websocket: WebSocket):
             data = await websocket.receive()
             if data.get("type") == "websocket.disconnect": break
             
-            # Обработка бинарных данных (ГОЛОС от админа)
             if "bytes" in data and data["bytes"]:
                 bin_data = data["bytes"]
-                # Тут мы не знаем client_id напрямую, так как бинарные данные не содержат JSON.
-                # Но мы можем отправлять их всем клиентам, которые принадлежат этому админу.
-                # Для простоты отправляем всем клиентам этого админа.
+                # [FIX 4] — бинарь от админа только его клиентам (owner + shared)
                 for cid, c in clients.items():
-                    if c.get("owner") == username or username in c.get("shared_with", []):
+                    if _owns(username, c):
                         try:
                             if c["ws"].client_state == WebSocketState.CONNECTED:
                                 await c["ws"].send_bytes(bin_data)
@@ -435,10 +457,11 @@ async def websocket_admin(websocket: WebSocket):
             try: msg = json.loads(data["text"])
             except: continue
             
+            # [FIX 4] — все команды через _owns
             if msg.get("action") == "command":
                 cid, cmd = msg.get("client_id"), msg.get("cmd")
                 target = clients.get(cid)
-                if target:
+                if target and _owns(username, target):
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"cmd": cmd}))
@@ -446,7 +469,7 @@ async def websocket_admin(websocket: WebSocket):
             elif msg.get("action") == "message":
                 cid, text = msg.get("client_id"), msg.get("text")
                 target = clients.get(cid)
-                if target:
+                if target and _owns(username, target):
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"type": "message", "text": text}))
@@ -454,7 +477,7 @@ async def websocket_admin(websocket: WebSocket):
             elif msg.get("action") == "mouse":
                 cid = msg.get("client_id")
                 target = clients.get(cid)
-                if target:
+                if target and _owns(username, target):
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"mouse": msg}))
@@ -462,7 +485,7 @@ async def websocket_admin(websocket: WebSocket):
             elif msg.get("action") == "keyboard":
                 cid = msg.get("client_id")
                 target = clients.get(cid)
-                if target:
+                if target and _owns(username, target):
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"keyboard": msg}))
@@ -473,58 +496,50 @@ async def websocket_admin(websocket: WebSocket):
         _cleanup_admin(websocket)
         print(f"[WS ADMIN] {username} disconnected", flush=True)
 
+# [FIX 2] — websocket_client: owner + shared_with читаются из БД, token обязателен
 @app.websocket("/ws/client/{client_id}")
 async def websocket_client(websocket: WebSocket, client_id: str, token: str = "", owner: str = ""):
     await websocket.accept()
     key = client_id.lower()
-    
-    if '__' in key:
-        license_id = key.split('__')[0]
-    else:
-        license_id = key
+    license_id = key.split('__')[0] if '__' in key else key
 
     def _check_owner_license():
         try:
             doc = db.collection("client_tokens").document(license_id).get()
-            if not doc.exists: 
+            if not doc.exists:
                 print(f"[WS CLIENT] License {license_id} NOT FOUND", flush=True)
                 return None
             info = doc.to_dict()
-            owner_name = info.get("owner")
-            users = list(_w(db.collection("users"), "username", "==", owner_name).limit(1).stream())
-            if not users: 
-                print(f"[WS CLIENT] Owner {owner_name} NOT FOUND", flush=True)
+            if not token or info.get("token") != token:
+                print(f"[WS CLIENT] Token mismatch for {license_id}", flush=True)
                 return None
-            u = users[0].to_dict()
-            if u.get("banned"): 
-                print(f"[WS CLIENT] Owner {owner_name} is BANNED", flush=True)
-                return None
-            if u.get("role") != "admin":
-                exp = _parse_iso(u.get("expires_at"))
-                if not exp or _now() > exp: 
-                    print(f"[WS CLIENT] Owner {owner_name} EXPIRED", flush=True)
-                    return None
-            return info
+            return {
+                "owner": info.get("owner"),
+                "name": info.get("name", license_id),
+                "shared_with": info.get("shared_with", []) or [],
+            }
         except Exception as e:
-            print(f"[WS CLIENT] Error checking license: {e}", flush=True)
+            print(f"[WS CLIENT] Check error: {e}", flush=True)
             return None
 
     info = await _to_thread(_check_owner_license)
-    if not info or not secrets.compare_digest(token, info.get("token", "")):
-        print(f"[WS CLIENT] Invalid token for {key}", flush=True)
-        await websocket.close(code=4403); return
+    if not info or not info.get("owner"):
+        try: await websocket.close(code=4401)
+        except: pass
+        return
+
+    real_owner = info["owner"]
+    shared_with = list(info["shared_with"])
 
     clients[key] = {
-        "ws": websocket, 
-        "owner": info.get("owner", "Unknown"), 
-        "last_seen": time.time(), 
-        "name": client_id, 
-        "shared_with": info.get("shared_with", [])
+        "ws": websocket,
+        "owner": real_owner,
+        "name": info["name"],
+        "shared_with": shared_with,
     }
-    print(f"[WS CLIENT] {key} CONNECTED, license={license_id}, owner={info.get('owner')}", flush=True)
-    await notify_clients()
 
-    MAX_BIN = 50 * 1024 * 1024
+    print(f"[WS CLIENT] {key} connected owner={real_owner}", flush=True)
+    await notify_clients()
 
     try:
         while True:
@@ -533,59 +548,34 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
 
             if "bytes" in data and data["bytes"]:
                 bin_data = data["bytes"]
-                if len(bin_data) > MAX_BIN:
-                    continue
-                # Отправляем бинарные данные (экран, звук) админу
-                for ws_admin, sess in list(admin_connections.items()):
-                    if sess.get("username") == info.get("owner") or sess.get("username") in info.get("shared_with", []):
-                        _push_admin_bin(ws_admin, bin_data)
+                for ws, sess in list(admin_connections.items()):
+                    uname = sess.get("username")
+                    if _owns(uname, {"owner": real_owner, "shared_with": shared_with}):
+                        _push_admin_bin(ws, bin_data)
                 continue
 
-            if not data.get("text"): continue
-            try: msg = json.loads(data["text"])
-            except: continue
+            if "text" not in data or not data["text"]:
+                continue
+            try:
+                msg = json.loads(data["text"])
+            except:
+                continue
 
-            mtype = msg.get("type")
-
-            if mtype == "log":
-                await _broadcast_admin(json.dumps({
-                    "type": "log",
-                    "client_id": key,
-                    "text": msg.get("text", "")
-                }), info.get("owner"), info.get("shared_with", []))
-
-            elif mtype == "proc_list":
-                await _broadcast_admin(json.dumps({
-                    "type": "proc_list",
-                    "client_id": key,
-                    "procs": msg.get("procs", [])
-                }), info.get("owner"), info.get("shared_with", []))
-
-            elif mtype == "message":
-                await _broadcast_admin(json.dumps({
-                    "type": "message",
-                    "client_id": key,
-                    "text": msg.get("text", "")
-                }), info.get("owner"), info.get("shared_with", []))
-
-            elif mtype == "ping":
-                pass # Игнорируем пинги от клиента
-
+            if msg.get("type") == "log":
+                payload = json.dumps({"type": "log", "client_id": key, "text": msg.get("text", "")})
+                await _broadcast_admin(payload, real_owner, shared_with)
+            elif msg.get("type") == "proc_list":
+                payload = json.dumps({"type": "proc_list", "client_id": key, "procs": msg.get("procs", [])})
+                await _broadcast_admin(payload, real_owner, shared_with)
+            elif msg.get("type") == "ping":
+                try: await websocket.send_text(json.dumps({"type": "pong"}))
+                except: pass
     except Exception as e:
-        print(f"[WS CLIENT] Error in loop: {e}", flush=True)
+        print(f"[WS CLIENT] error {key}: {e}", flush=True)
     finally:
-        cur = clients.get(key)
-        if cur and cur["ws"] is websocket: clients.pop(key, None)
+        clients.pop(key, None)
         await notify_clients()
         print(f"[WS CLIENT] {key} disconnected", flush=True)
 
-@app.get("/{filename}")
-async def serve_static(filename: str):
-    if ".." in filename or "/" in filename or "\\" in filename: return Response(status_code=404)
-    file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), filename)
-    if os.path.isfile(file_path): return FileResponse(file_path)
-    return Response(status_code=404)
-
 if __name__ == "__main__":
-    if os.name == "nt": os.system("")
-    uvicorn.run(app, host="0.0.0.0", port=PORT, ws_max_size=200 * 1024 * 1024)
+    uvicorn.run(app, host="0.0.0.0", port=PORT)
