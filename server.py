@@ -337,7 +337,6 @@ async def _do_notify():
         try:
             clist = []
             for cid, c in snapshot:
-                # Отправляем ВСЕМ админам всех клиентов (для дебага и простоты)
                 clist.append({
                     "id": cid,
                     "name": c.get("name", cid),
@@ -436,7 +435,6 @@ async def websocket_admin(websocket: WebSocket):
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_text(json.dumps({"type": "message", "text": text}))
                     except: pass
-            # Обработка голоса от админа (пересылаем клиенту)
             elif msg.get("action") == "voice" and "bytes" in data and data["bytes"]:
                 cid = msg.get("client_id")
                 target = clients.get(cid)
@@ -444,6 +442,22 @@ async def websocket_admin(websocket: WebSocket):
                     try:
                         if target["ws"].client_state == WebSocketState.CONNECTED:
                             await target["ws"].send_bytes(data["bytes"])
+                    except: pass
+            elif msg.get("action") == "mouse":
+                cid = msg.get("client_id")
+                target = clients.get(cid)
+                if target:
+                    try:
+                        if target["ws"].client_state == WebSocketState.CONNECTED:
+                            await target["ws"].send_text(json.dumps({"mouse": msg}))
+                    except: pass
+            elif msg.get("action") == "keyboard":
+                cid = msg.get("client_id")
+                target = clients.get(cid)
+                if target:
+                    try:
+                        if target["ws"].client_state == WebSocketState.CONNECTED:
+                            await target["ws"].send_text(json.dumps({"keyboard": msg}))
                     except: pass
     except: pass
     finally:
@@ -546,7 +560,7 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
                 }), info.get("owner"), info.get("shared_with", []))
 
             elif mtype == "ping":
-                pass # Игнорируем пинги от клиента
+                pass
 
     except Exception as e:
         print(f"[WS CLIENT] Error in loop: {e}", flush=True)
