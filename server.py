@@ -414,7 +414,7 @@ async def _broadcast_admin(payload: str, owner: str, shared_with: list = None):
 
 def _ensure_admin_queue(ws):
     if ws not in _admin_bin_queues:
-        # [FIX] — 3 кадра буфер вместо 30. При 35 FPS = ~80 мс задержки.
+        # 3 кадра буфер вместо 30. При 35 FPS = ~80 мс задержки.
         _admin_bin_queues[ws] = asyncio.Queue(maxsize=3)
         _admin_bin_tasks[ws] = asyncio.create_task(_admin_bin_sender(ws))
 
@@ -476,6 +476,13 @@ async def websocket_admin(websocket: WebSocket):
             if not data.get("text"): continue
             try: msg = json.loads(data["text"])
             except: continue
+
+            # [FIX] — отвечаем на пинг, чтобы Render не убивал idle WS
+            if msg.get("action") == "ping":
+                try: await websocket.send_text(json.dumps({"type": "pong"}))
+                except: pass
+                continue
+
             if msg.get("action") == "command":
                 cid, cmd = msg.get("client_id"), msg.get("cmd")
                 target = clients.get(cid)
