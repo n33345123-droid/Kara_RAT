@@ -10,6 +10,7 @@ from firebase_admin import credentials, firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 from starlette.websockets import WebSocketState
 from pydantic import BaseModel
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 clients = {}
 admin_connections = {}
@@ -24,7 +25,6 @@ _upload_tmp = {}
 TG_TOKEN = os.environ.get("TG_TOKEN", "")
 TG_ADMINS = os.environ.get("TG_ADMINS", "").split(",")
 
-# [SECURITY FIX] — без env не работаем
 ADMIN_LOGIN = os.environ.get("ADMIN_LOGIN", "").strip()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
 if not ADMIN_LOGIN or len(ADMIN_LOGIN) < 6:
@@ -339,22 +339,31 @@ async def build_exe(request: Request, name: str = Form("client"), mutex: str = F
     token = secrets.token_urlsafe(24)
     license_id = f"{safe_name.lower()}_{secrets.token_hex(4)}"
     config = {"owner": owner, "server": base_url, "token": token, "license_id": license_id, "mutex": mutex, "antivps": antivps}
-    key = "Nikt0Key"
-    encrypted = "".join(chr(ord(ch) ^ ord(key[i % len(key)])) for i, ch in enumerate(json.dumps(config)))
-    enc_b64 = base64.b64encode(encrypted.encode()).decode()
-    final_payload = payload_code.replace('CFG_B64 = "CFG_B64"', f'CFG_B64 = "{enc_b64}"').replace('CFG_KEY = "CFG_KEY"', f'CFG_KEY = "{key}"')
+
+    # AES-256-GCM
+    cfg_key = secrets.token_bytes(32)
+    nonce = secrets.token_bytes(12)
+    plaintext = json.dumps(config).encode("utf-8")
+    ciphertext = AESGCM(cfg_key).encrypt(nonce, plaintext, None)
+    blob = nonce + ciphertext
+    enc_b64 = base64.b64encode(blob).decode()
+    key_b64 = base64.b64encode(cfg_key).decode()
+
+    final_payload = payload_code.replace('CFG_B64 = "CFG_B64"', f'CFG_B64 = "{enc_b64}"').replace('CFG_KEY = "CFG_KEY"', f'CFG_KEY = "{key_b64}"')
+
     def _reg():
         db.collection("client_tokens").document(license_id).set({"token": token, "owner": owner, "name": license_id, "shared_with": []})
     await _to_thread(_reg)
     print(f"[BUILD] Created license {license_id} for owner {owner}", flush=True)
+
     if build_type == "py" or stub == "python":
         compressed = zlib.compress(final_payload.encode())
         xor_key = secrets.token_bytes(16)
-        key_b64 = base64.b64encode(xor_key).decode()
+        key_b64_loader = base64.b64encode(xor_key).decode()
         xor_data = bytes([b ^ xor_key[i % len(xor_key)] for i, b in enumerate(compressed)])
         enc_payload = base64.b64encode(xor_data).decode()
         loader = f"""import zlib, base64
-key = base64.b64decode("{key_b64}")
+key = base64.b64decode("{key_b64_loader}")
 data = base64.b64decode("{enc_payload}")
 raw = bytes([b ^ key[i % len(key)] for i, b in enumerate(data)])
 exec(zlib.decompress(raw).decode())
@@ -410,6 +419,9 @@ async def debug_clients(request: Request):
         out.append({"client_id": cid, "owner": c.get("owner"), "name": c.get("name"), "shared_with": c.get("shared_with", [])})
     return {"count": len(out), "clients": out, "me": session["username"]}
 
+# ============================================================
+#  NOTIFY / QUEUES
+# ============================================================
 _notify_lock = asyncio.Lock()
 _notify_pending = False
 
@@ -507,6 +519,9 @@ def _cleanup_admin(ws):
     _admin_video_queues.pop(ws, None)
     _admin_audio_queues.pop(ws, None)
 
+# ============================================================
+#  WS ADMIN
+# ============================================================
 @app.websocket("/ws/admin")
 async def websocket_admin(websocket: WebSocket):
     await websocket.accept()
@@ -520,7 +535,7 @@ async def websocket_admin(websocket: WebSocket):
     username = session["username"]; active_users.add(username)
     admin_connections[websocket] = session
     _ensure_admin_queue(websocket)
-    print(f"[WS ADMIN] {username} connected (role={role}) from {websocket.client.host if websocket.client else '?'}", flush=True)
+    print(f"[WS ADMIN] {username} connected (role={role})", flush=True)
     try:
         await notify_clients()
         while True:
@@ -583,11 +598,22 @@ async def websocket_admin(websocket: WebSocket):
         _cleanup_admin(websocket)
         print(f"[WS ADMIN] {username} disconnected", flush=True)
 
+# ============================================================
+#  WS CLIENT
+# ============================================================
 @app.websocket("/ws/client/{client_id}")
 async def websocket_client(websocket: WebSocket, client_id: str, token: str = "", owner: str = ""):
     await websocket.accept()
     key = client_id.lower()
-    license_id = key.split('__')[0] if '__' in key else key
+
+    parts = key.split("__")
+    if len(parts) >= 2:
+        license_id = parts[0]
+        hwid_session = parts[1]
+        session_id = hwid_session.rsplit("_", 1)[-1] if "_" in hwid_session else ""
+    else:
+        license_id = key
+        session_id = ""
 
     def _check_owner_license():
         try:
@@ -619,7 +645,10 @@ async def websocket_client(websocket: WebSocket, client_id: str, token: str = ""
 
     real_owner = info["owner"]
     shared_with = list(info["shared_with"])
-    clients[key] = {"ws": websocket, "owner": real_owner, "name": info["name"], "shared_with": shared_with}
+    display_name = info["name"]
+    if session_id:
+        display_name = f"{info['name']} · {session_id[:4]}"
+    clients[key] = {"ws": websocket, "owner": real_owner, "name": display_name, "shared_with": shared_with}
     print(f"[WS CLIENT] {key} connected owner={real_owner}", flush=True)
     await notify_clients()
 
