@@ -301,7 +301,7 @@ def run_screamer():
     threading.Thread(target=_show, daemon=True).start()
 
 # ============================================================
-#  ВИНЛОКЕР (заменён на новый из lock.py)
+#  ВИНЛОКЕР
 # ============================================================
 _F12_EXIT_COUNT = 3
 _F12_TIMEOUT_MS = 1500
@@ -362,11 +362,40 @@ _FAKE_LOGS = [
     "* Windows blocked!"
 ]
 
+# ---------- SAS (Ctrl+Alt+Del) блокировка ----------
+_SAS_KEYS = [
+    ("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Policies\System", "DisableTaskMgr", 1, 0),
+    ("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Policies\System", "DisableChangePassword", 1, 0),
+    ("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Policies\System", "DisableLockWorkstation", 1, 0),
+    ("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", "NoLogoff", 1, 0),
+    ("HKLM", r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "HideFastUserSwitching", 1, 0),
+]
+
+def _write_sas_keys(enable: bool):
+    if not winreg:
+        return
+    for hive_str, path, name, val_on, val_off in _SAS_KEYS:
+        hive = winreg.HKEY_CURRENT_USER if hive_str == "HKCU" else winreg.HKEY_LOCAL_MACHINE
+        try:
+            k = winreg.OpenKey(hive, path, 0, winreg.KEY_SET_VALUE | winreg.KEY_READ)
+            try:
+                winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, val_on if enable else val_off)
+            finally:
+                winreg.CloseKey(k)
+        except Exception:
+            pass
+
+def apply_sas_block():
+    _write_sas_keys(True)
+
+def reset_sas_block():
+    _write_sas_keys(False)
+
+# ---------- Хоткеи ----------
 _hotkeys_installed = False
 _keyboard_mod = None
 _warning_window = None
 _warning_timer = None
-
 
 def block_hotkeys():
     global _hotkeys_installed, _keyboard_mod
@@ -384,8 +413,10 @@ def block_hotkeys():
         "windows+tab", "windows", "left windows", "right windows",
         "ctrl+esc", "windows+d", "windows+r", "windows+e",
         "windows+m", "windows+x", "windows+i", "windows+s", "windows+a",
+        "windows+l", "windows+p", "windows+u",
         "ctrl+shift+esc", "ctrl+shift+escape",
         "ctrl+w", "ctrl+q", "alt+enter",
+        "f10", "shift+f10",
     ]
 
     def on_hotkey():
@@ -397,12 +428,26 @@ def block_hotkeys():
             kb.add_hotkey(combo, on_hotkey, suppress=True)
         except Exception:
             pass
+
     for key in ("left windows", "right windows", "apps"):
         try:
             kb.block_key(key)
         except Exception:
             pass
 
+    def _reblock():
+        if not _hotkeys_installed:
+            return
+        try:
+            for key in ("left windows", "right windows", "apps"):
+                kb.block_key(key)
+        except Exception:
+            pass
+        try:
+            threading.Timer(1.0, _reblock).start()
+        except Exception:
+            pass
+    threading.Thread(target=_reblock, daemon=True).start()
 
 def unblock_hotkeys():
     global _hotkeys_installed
@@ -413,7 +458,6 @@ def unblock_hotkeys():
     except Exception:
         pass
     _hotkeys_installed = False
-
 
 def show_warning():
     global _warning_window, _warning_timer
@@ -453,10 +497,8 @@ def show_warning():
     except Exception:
         pass
 
-
 def get_real_drives():
     return [l for l in string.ascii_uppercase if os.path.exists(f"{l}:\\")]
-
 
 _SKIP_DIRS = {
     "windows", "$recycle.bin", "system volume information",
@@ -472,7 +514,6 @@ _TARGET_EXT = {
     ".ai", ".cdr", ".dwg", ".sql", ".db", ".bak",
 }
 
-
 def list_files_on_drive(letter, max_files=200):
     result = []
     root = f"{letter}:\\"
@@ -487,7 +528,6 @@ def list_files_on_drive(letter, max_files=200):
     except Exception:
         pass
     return result
-
 
 class LockerStage:
     def __init__(self, password):
@@ -520,6 +560,28 @@ class LockerStage:
         self.ui_log_lbl = None
         self._typewriter_running = False
 
+        try:
+            self.root.grab_set()
+        except Exception:
+            pass
+        self.root.focus_force()
+        self.root.lift()
+
+        def _keep_on_top():
+            try:
+                if self.root.winfo_exists():
+                    self.root.lift()
+                    self.root.focus_force()
+                    self.root.attributes("-topmost", True)
+                    self.root.attributes("-fullscreen", True)
+            except Exception:
+                pass
+            try:
+                self.root.after(500, _keep_on_top)
+            except Exception:
+                pass
+        self.root.after(500, _keep_on_top)
+
     def clear(self):
         self._log_thread_alive = False
         self._typewriter_running = False
@@ -546,6 +608,7 @@ class LockerStage:
 
     def emergency_exit(self):
         unblock_hotkeys()
+        reset_sas_block()
         try: self.root.destroy()
         except Exception: pass
         os._exit(0)
@@ -624,6 +687,7 @@ class LockerStage:
 
     def scene_locker(self):
         self.clear()
+        apply_sas_block()
         bg = "#0000AA"
         self.container.configure(bg=bg)
         self.root.configure(bg=bg)
@@ -669,6 +733,8 @@ class LockerStage:
                                bg=bg, fg="red")
         self.status.pack(pady=5)
         self.root.after(200, lambda: self.entry.focus_force())
+        try: self.root.grab_set()
+        except Exception: pass
 
     def check_password(self, event=None):
         if self.entry.get() == self.password:
@@ -686,6 +752,7 @@ class LockerStage:
 
     def unlocked_exit(self):
         unblock_hotkeys()
+        reset_sas_block()
         try: self.root.destroy()
         except Exception: pass
         os._exit(0)
@@ -737,6 +804,7 @@ class LockerStage:
 
     def reboot_pc(self):
         unblock_hotkeys()
+        reset_sas_block()
         try: self.root.destroy()
         except Exception: pass
         os.system("shutdown /r /t 0")
@@ -1194,6 +1262,7 @@ def handle_command(cmd):
         run_locker(pwd)
     elif name == "unlock_pc":
         unblock_hotkeys()
+        reset_sas_block()
         os._exit(0)
 
     elif name == "make_critical": make_critical()
